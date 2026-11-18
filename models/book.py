@@ -22,6 +22,7 @@ class Book(RowModel, ABC):
     publisher: str | None = None
     publication_year: int | None = None
     language: str | None = None
+    managed_media: bool = False
 
     @property
     @abstractmethod
@@ -35,7 +36,7 @@ class Book(RowModel, ABC):
     @classmethod
     def from_row(cls, row):
         if cls is Book:
-            products = {'physical': PhysicalBook, 'ebook': EBook}
+            products = {'physical': PhysicalBook, 'ebook': EBook, 'audio': AudioBook}
             try:
                 product = products[row['book_type']]
             except KeyError as error:
@@ -62,5 +63,17 @@ class EBook(Book):
         return 'Elektronik Kitap'
 
     def validate_details(self):
-        if self.book_type != 'ebook' or http_url_parts(self.file_url) is None or self.shelf_location:
+        has_file = not self.file_url if self.managed_media else http_url_parts(self.file_url) is not None
+        if self.book_type != 'ebook' or not has_file or self.shelf_location:
             raise ValueError('Elektronik kitap için geçerli bir HTTP/HTTPS dosya adresi gerekir; raf konumu boş olmalıdır.')
+
+
+@dataclass(frozen=True)
+class AudioBook(Book):
+    @property
+    def type_label(self):
+        return 'Sesli Kitap'
+
+    def validate_details(self):
+        if self.book_type != 'audio' or not self.managed_media or self.file_url or self.shelf_location:
+            raise ValueError('Sesli kitap için bir ses dosyası yükleyin.')

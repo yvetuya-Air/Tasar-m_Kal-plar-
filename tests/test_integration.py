@@ -105,8 +105,12 @@ def test_every_flask_route_permissions(app):
             expected_anon=200 if rule.endpoint in ('index','auth.login') else 302
             assert anonymous.get(path).status_code==expected_anon,rule.endpoint
             expected_admin=302 if rule.endpoint=='auth.login' else 403 if rule.endpoint=='dashboard.account' else 200
+            if rule.endpoint in ('digital.reader', 'digital.page_image', 'digital.audio'):
+                expected_admin = 404
             assert admin.get(path).status_code==expected_admin,rule.endpoint
             expected_member=302 if rule.endpoint=='auth.login' else 403 if rule.endpoint in ADMIN_ONLY else 200
+            if rule.endpoint in ('digital.reader', 'digital.page_image', 'digital.audio'):
+                expected_member = 404
             assert member.get(path).status_code==expected_member,rule.endpoint
         if 'POST' in rule.methods:
             # Güvenli token olmadan hiçbir rota veri yazmaya başlamaz.

@@ -20,12 +20,34 @@ CREATE TABLE IF NOT EXISTS books (
  id INTEGER PRIMARY KEY, title TEXT NOT NULL CHECK(length(trim(title))>0),
  author TEXT NOT NULL CHECK(length(trim(author))>0), isbn TEXT UNIQUE,
  category_id INTEGER REFERENCES categories(id) ON DELETE RESTRICT,
- book_type TEXT NOT NULL CHECK(book_type IN ('physical','ebook')),
+ book_type TEXT NOT NULL CHECK(book_type IN ('physical','ebook','audio')),
  total_copies INTEGER NOT NULL DEFAULT 1 CHECK(typeof(total_copies)='integer' AND total_copies>=1),
  shelf_location TEXT, file_url TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  cover_url TEXT, description TEXT, publisher TEXT, publication_year INTEGER, language TEXT,
- CHECK((book_type='physical' AND shelf_location IS NOT NULL AND length(trim(shelf_location))>0 AND file_url IS NULL)
- OR (book_type='ebook' AND file_url IS NOT NULL AND length(trim(file_url))>0 AND shelf_location IS NULL))
+ managed_media INTEGER NOT NULL DEFAULT 0 CHECK(managed_media IN (0,1)),
+ CHECK((book_type='physical' AND shelf_location IS NOT NULL AND length(trim(shelf_location))>0 AND file_url IS NULL AND managed_media=0)
+ OR (book_type='ebook' AND shelf_location IS NULL AND ((managed_media=0 AND file_url IS NOT NULL AND length(trim(file_url))>0) OR (managed_media=1 AND file_url IS NULL)))
+ OR (book_type='audio' AND managed_media=1 AND shelf_location IS NULL AND file_url IS NULL))
+);
+CREATE TABLE IF NOT EXISTS book_media (
+ book_id INTEGER PRIMARY KEY REFERENCES books(id) ON DELETE CASCADE,
+ mime TEXT NOT NULL CHECK(mime IN ('application/pdf','audio/mpeg','audio/wav')),
+ content BLOB NOT NULL CHECK(length(content)>0),
+ page_count INTEGER,
+ duration REAL
+);
+CREATE TABLE IF NOT EXISTS reading_progress (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ book_id INTEGER NOT NULL REFERENCES book_media(book_id) ON DELETE CASCADE,
+ position REAL NOT NULL CHECK(position>=0),
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(user_id,book_id)
+);
+CREATE TABLE IF NOT EXISTS reading_bookmarks (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ book_id INTEGER NOT NULL REFERENCES book_media(book_id) ON DELETE CASCADE,
+ page INTEGER NOT NULL CHECK(page>=1),
+ PRIMARY KEY(user_id,book_id,page)
 );
 CREATE TABLE IF NOT EXISTS loans (
  id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE RESTRICT,

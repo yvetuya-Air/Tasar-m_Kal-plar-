@@ -3,6 +3,7 @@ from dataclasses import asdict
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from security import login_required, role_required
 from services import book_service
+from services.digital_service import validate_upload
 from services.validation import requested_page
 
 bp = Blueprint('books', __name__, url_prefix='/kitaplar')
@@ -27,8 +28,10 @@ def book_form(book_id=None):
     error = None
     if request.method == 'POST':
         try:
-            book_service.save_book(request.form, g.user.id, book_id)
-        except book_service.BookValidationError as problem:
+            file = request.files.get('media')
+            media = validate_upload(file, data.get('book_type'), data.get('rights') == 'yes') if file and file.filename else None
+            book_service.save_book(request.form, g.user.id, book_id, media)
+        except ValueError as problem:
             error = str(problem)
         except LookupError:
             abort(404)

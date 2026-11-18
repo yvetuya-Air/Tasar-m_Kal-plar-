@@ -30,3 +30,12 @@ input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea 
 .catalog details { clear:both; margin-top:5px; }
 .catalog details p { white-space:pre-line; margin-top:6px; }
 .pagination { flex-wrap:wrap; }
+.reader-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.reader-controls input[type=number], .reader-controls select { width:auto; max-width:9rem; }
+.pdf-viewport { overflow:auto; text-align:center; background:var(--surface-soft); max-height:65vh; }
+.pdf-viewport img { display:block; width:100%; height:auto; margin-inline:auto; }
+.digital-reader:fullscreen { overflow:auto; background:var(--surface); }
+.digital-reader audio { width:100%; margin:12px 0; }
+.digital-reader progress { max-width:100%; accent-color:var(--accent); }
+.donut-audio { stroke:#d3a658; }
+.legend-dot.audio { background:#d3a658; }

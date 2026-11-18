@@ -1,5 +1,11 @@
 # Kullanım Kılavuzu
 
+## Dijital Kütüphane
+
+Yönetici, **Kitaplar → Kitap ekle** ekranında Elektronik Kitap için PDF, Sesli Kitap için MP3 veya PCM WAV yükleyebilir. Sınır 32 MB’dır. Yalnızca dağıtım hakkı kütüphaneye ait dosyalar yüklenebilir ve formda hak onayı gerekir.
+
+Etkin ödüncü olan üye **Dijital Kütüphane** bölümünden kitabı açar. PDF okuyucuda sayfa, yakınlaştırma, tam ekran ve ayraç denetimleri vardır. Ses oynatıcı, konumu kaydeder ve tarayıcıya uygun ses, hız ve oynatma denetimleri sunar. Kişisel konum ve ayraçlar sonraki açılışta geri yüklenir. Mevcut harici elektronik kitap adresleri katalogda kalır.
+
 **Ders:** EBLG443 — Tasarım Kalıpları
 
 **Proje:** Kütüphane Yönetim Sistemi · Aşama 11

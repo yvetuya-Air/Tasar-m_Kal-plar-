@@ -22,7 +22,7 @@ def get_book(book_id):
     return Book.from_row(row) if row else None
 
 
-def prepare_book(form, existing=None):
+def prepare_book(form, existing=None, media=None):
     data = {key: str(form.get(key, '')).strip() for key in ('title','author','isbn','category_id','book_type','total_copies','shelf_location','file_url')}
     if not 1 <= len(data['title']) <= 200 or not 1 <= len(data['author']) <= 160:
         raise BookValidationError('Kitap adı (1–200 karakter) ve yazar (1–160 karakter) zorunludur.')
@@ -63,7 +63,8 @@ def prepare_book(form, existing=None):
             id=existing.id if existing else None, title=data['title'], author=data['author'],
             isbn=isbn or None, category_id=category_id, total_copies=copies,
             shelf_location=data['shelf_location'] or None, file_url=data['file_url'] or None,
-            created_at=existing.created_at if existing else '', **metadata)
+            created_at=existing.created_at if existing else '',
+            managed_media=bool(media or (existing and existing.managed_media)), **metadata)
     except ValueError as error:
         raise BookValidationError(str(error)) from error
 
@@ -72,7 +73,7 @@ def has_history(db, book_id):
     return db.execute('SELECT 1 FROM loans WHERE book_id=? UNION ALL SELECT 1 FROM reservations WHERE book_id=? LIMIT 1', (book_id,book_id)).fetchone() is not None
 
 
-def save_book(form, user_id, book_id=None):
+def save_book(form, user_id, book_id=None, media=None):
     db = get_db()
     try:
         with db:
@@ -80,7 +81,11 @@ def save_book(form, user_id, book_id=None):
             existing = get_book(book_id) if book_id is not None else None
             if book_id is not None and existing is None:
                 raise LookupError('Kitap bulunamadı.')
-            book = prepare_book(form, existing)
+            if existing and existing.managed_media and (media or form.get('book_type') != existing.book_type):
+                raise BookValidationError('Yüklü dosyası olan kitabın dosyası ve türü değiştirilemez.')
+            if media and media.mime not in {'ebook': ('application/pdf',), 'audio': ('audio/mpeg', 'audio/wav')}.get(form.get('book_type'), ()):
+                raise BookValidationError('Yüklenen dosya kitap türüyle eşleşmiyor.')
+            book = prepare_book(form, existing, media)
             variants = isbn_variants(book.isbn)
             if variants:
                 placeholders = ','.join('?' for _ in variants)
@@ -90,13 +95,16 @@ def save_book(form, user_id, book_id=None):
             if existing and existing.book_type != book.book_type and has_history(db, existing.id):
                 raise BookValidationError('Ödünç veya rezervasyon geçmişi olan kitabın türü değiştirilemez.')
             values = (book.title,book.author,book.isbn,book.category_id,book.book_type,book.total_copies,book.shelf_location,book.file_url)
-            values += (book.cover_url, book.description, book.publisher, book.publication_year, book.language)
+            values += (book.cover_url, book.description, book.publisher, book.publication_year, book.language, book.managed_media)
             if existing:
-                db.execute('UPDATE books SET title=?,author=?,isbn=?,category_id=?,book_type=?,total_copies=?,shelf_location=?,file_url=?,cover_url=?,description=?,publisher=?,publication_year=?,language=? WHERE id=?', (*values,book_id))
+                db.execute('UPDATE books SET title=?,author=?,isbn=?,category_id=?,book_type=?,total_copies=?,shelf_location=?,file_url=?,cover_url=?,description=?,publisher=?,publication_year=?,language=?,managed_media=? WHERE id=?', (*values,book_id))
                 action = 'book_updated'
             else:
-                book_id = db.execute('INSERT INTO books(title,author,isbn,category_id,book_type,total_copies,shelf_location,file_url,cover_url,description,publisher,publication_year,language) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', values).lastrowid
+                book_id = db.execute('INSERT INTO books(title,author,isbn,category_id,book_type,total_copies,shelf_location,file_url,cover_url,description,publisher,publication_year,language,managed_media) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)', values).lastrowid
                 action = 'book_created'
+            if media:
+                db.execute('INSERT INTO book_media(book_id,mime,content,page_count,duration) VALUES(?,?,?,?,?)',
+                           (book_id, media.mime, media.content, media.page_count, media.duration))
             db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)', (user_id,action,f'Kitap #{book_id}: {book.title}'))
             if existing:
                 NotificationService(db).publish_availability(book_id)

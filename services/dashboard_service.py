@@ -44,10 +44,14 @@ def dashboard_data(user):
                        'returned':scalar("SELECT COUNT(*) FROM loans WHERE substr(returned_on,1,7)=? AND returned_on<=?"+scope,(key,today().isoformat(),*args))})
     chart_max=max(1,max(max(item['borrowed'],item['returned']) for item in series))
     types=[{'label':'Fiziksel Kitap','count':scalar("SELECT COUNT(*) FROM books WHERE book_type='physical'"),'class':'physical'},
-           {'label':'Elektronik Kitap','count':scalar("SELECT COUNT(*) FROM books WHERE book_type='ebook'"),'class':'ebook'}]
+           {'label':'Elektronik Kitap','count':scalar("SELECT COUNT(*) FROM books WHERE book_type='ebook'"),'class':'ebook'},
+           {'label':'Sesli Kitap','count':scalar("SELECT COUNT(*) FROM books WHERE book_type='audio'"),'class':'audio'}]
     type_total=sum(item['count'] for item in types)
+    offset = 0
     for item in types:
         item['percent'] = round(item['count']*100/type_total,2) if type_total else 0
+        item['offset'] = offset
+        offset += item['percent']
     if admin:
         activities=db.execute('SELECT action,details,created_at FROM activity_logs ORDER BY created_at DESC,id DESC LIMIT 7').fetchall()
     else:

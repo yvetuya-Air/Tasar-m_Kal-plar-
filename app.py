@@ -1,6 +1,6 @@
 """Flask uygulamasının giriş noktası ve uygulama fabrikası."""
 
-from flask import Flask, render_template, g
+from flask import Flask, render_template, g, request
 import sqlite3
 
 from config import Config
@@ -37,6 +37,16 @@ def create_app(test_config=None):
     app.register_blueprint(settings_bp)
     from routes.design_patterns import bp as design_patterns_bp
     app.register_blueprint(design_patterns_bp)
+    from routes.digital import bp as digital_bp
+    from services.digital_service import MEDIA_LIMIT
+    app.register_blueprint(digital_bp)
+
+    @app.before_request
+    def digital_upload_limit():
+        if (request.endpoint in ('books.add', 'books.edit') and request.mimetype == 'multipart/form-data'
+                and g.user and g.user.role == 'admin'):
+            request.max_content_length = MEDIA_LIMIT + 256 * 1024
+
     app.before_request(protect_csrf)
     app.jinja_env.globals['csrf_token'] = csrf_token
 

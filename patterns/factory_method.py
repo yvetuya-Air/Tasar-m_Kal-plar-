@@ -1,6 +1,6 @@
 """Factory Method: istemci, soyut oluşturucu üzerinden kitap üretir."""
 from abc import ABC, abstractmethod
-from models.book import Book, PhysicalBook, EBook
+from models.book import AudioBook, Book, PhysicalBook, EBook
 
 
 class BookCreator(ABC):
@@ -24,4 +24,9 @@ class EBookCreator(BookCreator):
         return EBook(**{**data, 'book_type': 'ebook'})
 
 
-CREATORS = {'physical': PhysicalBookCreator, 'ebook': EBookCreator}
+class AudioBookCreator(BookCreator):
+    def create_book(self, **data) -> Book:
+        return AudioBook(**{**data, 'book_type': 'audio'})
+
+
+CREATORS = {'physical': PhysicalBookCreator, 'ebook': EBookCreator, 'audio': AudioBookCreator}

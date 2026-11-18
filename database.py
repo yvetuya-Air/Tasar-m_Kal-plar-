@@ -40,7 +40,8 @@ def close_db(error=None):
 
 def init_db():
     db=get_db()
-    db.executescript(Path(__file__).with_name('schema.sql').read_text(encoding='utf-8'))
+    schema = Path(__file__).with_name('schema.sql').read_text(encoding='utf-8')
+    db.executescript(schema)
     # Aşama 10: mevcut hesapları silmeden oturum iptal sürümünü ekle.
     with db:
         db.execute('BEGIN IMMEDIATE')
@@ -53,6 +54,34 @@ def init_db():
                                ('language', 'TEXT')):
             if name not in book_columns:
                 db.execute(f'ALTER TABLE books ADD COLUMN {name} {sql_type}')
+    migrate_book_types(db, schema)
+
+
+def migrate_book_types(db, schema):
+    if any(row['name'] == 'managed_media' for row in db.execute('PRAGMA table_info(books)')):
+        return
+    db.execute('PRAGMA foreign_keys = OFF')
+    db.execute('PRAGMA legacy_alter_table = ON')
+    try:
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            columns = [row['name'] for row in db.execute('PRAGMA table_info(books)')]
+            if 'managed_media' in columns:
+                return
+            triggers = db.execute("SELECT sql FROM sqlite_master WHERE type='trigger' AND tbl_name='books'").fetchall()
+            db.execute('ALTER TABLE books RENAME TO books_stage13')
+            create_books = schema.split('CREATE TABLE IF NOT EXISTS books (', 1)[1].split('\n);', 1)[0]
+            db.execute(f'CREATE TABLE books ({create_books}\n)')
+            fields = ', '.join(f'"{name}"' for name in columns)
+            db.execute(f'INSERT INTO books ({fields}) SELECT {fields} FROM books_stage13')
+            db.execute('DROP TABLE books_stage13')
+            for trigger in triggers:
+                db.execute(trigger['sql'])
+            if db.execute('PRAGMA foreign_key_check').fetchone():
+                raise sqlite3.IntegrityError('Kitap türü geçişi ilişkileri koruyamadı.')
+    finally:
+        db.execute('PRAGMA legacy_alter_table = OFF')
+        db.execute('PRAGMA foreign_keys = ON')
 
 
 def init_app(app):
