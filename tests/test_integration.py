@@ -90,7 +90,7 @@ def url_for_rule(rule):
     return result
 
 
-ADMIN_ONLY={'books.add','books.edit','books.delete','google_books.search','google_books.preview','member_cards.scan','settings.circulation','analytics.index',
+ADMIN_ONLY={'books.add','books.edit','books.delete','google_books.search','google_books.preview','member_cards.scan','settings.circulation','analytics.index','reports.index',
             'loans.borrow','loans.return_book','members.index','members.add','members.edit','members.status','members.history','dashboard.admin','categories.index'}
 MEMBER_ONLY={'dashboard.account','member_portal.my_books','member_portal.shelf','member_portal.history','member_portal.profile',
              'member_cards.card','member_cards.qr','member_cards.download'}

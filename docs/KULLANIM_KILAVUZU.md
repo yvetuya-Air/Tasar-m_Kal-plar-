@@ -1,5 +1,9 @@
 # Kullanım Kılavuzu
 
+## Raporlar
+
+Yönetici **Raporlar** ekranında rapor türünü ve tarih aralığını seçer. Önizlemede görünen dönem ve veriler aynı parametrelerle PDF, Excel ve CSV olarak indirilebilir veya yazdırılabilir.
+
 ## Analitik
 
 Yönetici **Analitik** ekranında başlangıç ve bitiş tarihi seçebilir. Grafiklerin veri tabloları açılabilir. Koleksiyon, stok ve aktif kayıtlar güncel durumu; tarihli hareketler seçilen dönemi gösterir. Dijital okuma grafikleri üye ve kitap başına tutulan son ilerleme kayıtlarını sayar.
