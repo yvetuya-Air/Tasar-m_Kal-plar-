@@ -1,5 +1,9 @@
 # Kullanım Kılavuzu
 
+## Gezinme ve görünüm
+
+Üst çubuktaki arama tüm yerel katalogda çalışır. Masaüstünde kenar menüsü daraltılabilir. Telefonda **Menüyü aç** düğmesi gezinmeyi açar ve Escape kapatır. Açık, koyu ve sistem teması **Ayarlar** bölümünden seçilebilir.
+
 ## Raporlar
 
 Yönetici **Raporlar** ekranında rapor türünü ve tarih aralığını seçer. Önizlemede görünen dönem ve veriler aynı parametrelerle PDF, Excel ve CSV olarak indirilebilir veya yazdırılabilir.

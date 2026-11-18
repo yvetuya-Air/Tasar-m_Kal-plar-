@@ -133,7 +133,7 @@ def test_rendered_forms_navigation_and_assets(app,role):
         if 'GET' not in rule.methods or rule.endpoint=='static': continue
         path=url_for_rule(rule)
         response=client.get(path)
-        if response.status_code!=200: continue
+        if response.status_code!=200 or response.mimetype!='text/html': continue
         document=parsed(response)
         for form in document.forms:
             action=urlsplit(urljoin('http://localhost'+path,form['action']))

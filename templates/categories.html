@@ -13,7 +13,7 @@
  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="category_id" value="{{ category.id }}">
  <label for="category-{{ category.id }}">Kategori adı</label>
  <div class="search-controls"><input id="category-{{ category.id }}" name="name" maxlength="100" value="{{ category.name }}" required>
- <button class="button secondary-button" name="operation" value="rename">Kaydet</button><button class="button danger-button" name="operation" value="delete" formnovalidate>Sil</button></div>
+ <button class="button secondary-button" name="operation" value="rename">Kaydet</button><button class="button danger-button" name="operation" value="delete" data-confirm="Bu kategori silinsin mi?" formnovalidate>Sil</button></div>
 </form>
 {% endfor %}
 </section>

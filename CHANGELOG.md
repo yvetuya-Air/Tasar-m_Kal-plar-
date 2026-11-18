@@ -9,3 +9,4 @@
 - Aşama 17 — Süreli rezervasyon, ödünç yenileme, ayarlanabilir ceza politikaları ve zamanlanabilir bildirimler.
 - Aşama 18 — Dönem filtreli ve SQLite tabanlı analitik panel.
 - Aşama 19 — Sekiz yönetici raporu ve PDF, Excel, CSV, yazdırma çıktıları.
+- Aşama 20 — Daraltılabilir gezinme, genel katalog araması, rol odaklı ana sayfa ve erişilebilir işlem geri bildirimi.

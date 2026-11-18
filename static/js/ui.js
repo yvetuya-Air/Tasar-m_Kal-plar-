@@ -23,6 +23,18 @@
   updateThemeUI();
   const menu = document.getElementById('menu-toggle');
   const backdrop = document.getElementById('sidebar-backdrop');
+  const collapse = document.getElementById('sidebar-collapse');
+  function updateSidebar() {
+    const expanded = root.dataset.sidebar !== 'collapsed';
+    collapse?.setAttribute('aria-expanded', String(expanded));
+    collapse?.setAttribute('aria-label', expanded ? 'Kenar menüsünü daralt' : 'Kenar menüsünü genişlet');
+  }
+  collapse?.addEventListener('click', () => {
+    root.dataset.sidebar = root.dataset.sidebar === 'collapsed' ? 'expanded' : 'collapsed';
+    try { localStorage.setItem('library-sidebar', root.dataset.sidebar); } catch (_) { /* Bu sayfada uygulanır. */ }
+    updateSidebar();
+  });
+  updateSidebar();
   function closeMenu() { root.classList.remove('sidebar-open'); if (menu) menu.setAttribute('aria-expanded', 'false'); if (backdrop) backdrop.hidden = true; }
   if (menu) menu.addEventListener('click', () => { const open = !root.classList.contains('sidebar-open'); root.classList.toggle('sidebar-open', open); menu.setAttribute('aria-expanded', String(open)); backdrop.hidden = !open; if (open) document.querySelector('.sidebar-nav a')?.focus(); });
   backdrop?.addEventListener('click', closeMenu);
@@ -39,15 +51,34 @@
   document.querySelectorAll('.dismiss-notice').forEach(button => button.addEventListener('click', () => button.closest('.notice').remove()));
   const dialog = document.getElementById('confirm-dialog');
   let pendingForm = null;
-  document.querySelectorAll('form[data-confirm]').forEach(form => form.addEventListener('submit', event => {
+  let pendingButton = null;
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    const message = event.submitter?.dataset.confirm || form.dataset.confirm;
+    if (!message) return;
     if (form.dataset.confirmed === 'yes') return;
-    if (!dialog?.showModal) { if (!window.confirm(form.dataset.confirm)) event.preventDefault(); return; }
-    event.preventDefault(); pendingForm = form;
-    document.getElementById('confirm-message').textContent = form.dataset.confirm;
+    if (!dialog?.showModal) { if (!window.confirm(message)) event.preventDefault(); return; }
+    event.preventDefault(); pendingForm = form; pendingButton = event.submitter;
+    document.getElementById('confirm-message').textContent = message;
     dialog.showModal(); document.getElementById('confirm-no').focus();
-  }));
-  document.getElementById('confirm-yes')?.addEventListener('click', () => { if (pendingForm) { pendingForm.dataset.confirmed = 'yes'; dialog.close(); pendingForm.requestSubmit(); pendingForm = null; } });
-  document.getElementById('confirm-no')?.addEventListener('click', () => { dialog.close(); pendingForm = null; });
+  });
+  document.getElementById('confirm-yes')?.addEventListener('click', () => {
+    if (!pendingForm) return;
+    pendingForm.dataset.confirmed = 'yes';
+    dialog.close();
+    pendingForm.requestSubmit(pendingButton || undefined);
+    delete pendingForm.dataset.confirmed;
+    pendingForm = null;
+    pendingButton = null;
+  });
+  document.getElementById('confirm-no')?.addEventListener('click', () => { dialog.close(); pendingForm = null; pendingButton = null; });
+  dialog?.addEventListener('cancel', () => { pendingForm = null; pendingButton = null; });
+  document.addEventListener('submit', event => {
+    if (!event.defaultPrevented) event.submitter?.setAttribute('aria-busy', 'true');
+  });
+  window.addEventListener('pageshow', () => {
+    document.querySelectorAll('button[aria-busy=true]').forEach(button => button.removeAttribute('aria-busy'));
+  });
   // Grafik değerleri SVG title/aria etiketleri ve erişilebilir tabloyla da sunulur.
   document.querySelectorAll('[data-chart-value]').forEach(bar => {
     const show = () => { const target = document.getElementById('chart-readout'); if (target) target.textContent = bar.dataset.chartValue; };
