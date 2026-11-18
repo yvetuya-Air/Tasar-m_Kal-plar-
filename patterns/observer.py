@@ -50,3 +50,19 @@ class MemberObserver(Observer):
 
     def update(self, book_id, title):
         return self.notification_service.notify_reserved_member(self.reservation_id,book_id,title)
+
+
+class NotificationEventSubject(BookAvailabilitySubject):
+    """Aynı abone yaşam döngüsünü genel bildirim olaylarına uygular."""
+    def __init__(self, event_key, message):
+        super().__init__(event_key, message)
+
+
+class MemberEventObserver(Observer):
+    def __init__(self, member_id, kind, service):
+        self.member_id = member_id
+        self.kind = kind
+        self.service = service
+
+    def update(self, event_key, message):
+        return self.service.store_event(self.member_id, self.kind, event_key, message)

@@ -81,7 +81,7 @@ def test_return_reserved_book_automatically_notifies(app):
         loan_service.return_loan(1,1)
         row=db.execute('SELECT * FROM notifications WHERE reservation_id=1').fetchone()
         assert row and row['member_id']==2 and row['is_read']==0
-        assert 'ayırmaz' in row['message']
+        assert '48 saat ayrıldı' in row['message']
         assert db.execute('SELECT status FROM reservations WHERE id=1').fetchone()[0]=='notified'
         assert db.execute('SELECT available_copies FROM book_inventory WHERE id=1').fetchone()[0]==1
 
@@ -121,6 +121,8 @@ def test_subscribers_loaded_in_chronological_order(app,monkeypatch):
     with app.app_context():
         db=get_db()
         next_id=reservation_service.create_reservation(1,3,1)
+        with db:
+            db.execute('UPDATE books SET total_copies=2 WHERE id=1')
         seen=[]
         original=MemberObserver.update
         def tracked(self,book_id,title):
@@ -151,6 +153,7 @@ def test_partial_notification_failure_rolls_back_all_subscribers(app):
         db=get_db()
         reservation_service.create_reservation(1,3,1)
         with db:
+            db.execute('UPDATE books SET total_copies=2 WHERE id=1')
             db.execute("CREATE TRIGGER fail_second_notification BEFORE INSERT ON notifications WHEN NEW.member_id=3 BEGIN SELECT RAISE(ABORT,'test failure'); END")
         with pytest.raises(sqlite3.IntegrityError):
             loan_service.return_loan(1,1)

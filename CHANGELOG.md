@@ -6,3 +6,4 @@
 - Aşama 14 — Dijital kütüphane, PDF okuyucu, sesli kitap, kişisel konum ve ayraçlar.
 - Aşama 13 — Sayfalı Google Books ve Open Library araması, kaynak geçişi ve içe aktarma.
 - Aşama 16 — QR kodlu üye kartı, PDF/PNG çıktısı ve hızlı üye tanıma.
+- Aşama 17 — Süreli rezervasyon, ödünç yenileme, ayarlanabilir ceza politikaları ve zamanlanabilir bildirimler.

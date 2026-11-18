@@ -60,6 +60,20 @@ def return_book(loan_id):
     return render_template('loan_return.html',row=row,error=error,days=days,amount=amount,today=loan_service.today().isoformat()),409 if error else 200
 
 
+@bp.post('/<int:loan_id>/yenile')
+@login_required
+def renew(loan_id):
+    try:
+        loan_service.renew_loan(loan_id, g.user)
+    except LookupError:
+        abort(404)
+    except loan_service.LoanValidationError as error:
+        flash(str(error), 'error')
+    else:
+        flash('Ödünç süresi uzatıldı.', 'success')
+    return redirect(url_for('loans.index'))
+
+
 @bp.route('/simulator',methods=['GET','POST'])
 @login_required
 def simulator():

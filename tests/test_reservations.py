@@ -188,14 +188,14 @@ def test_private_notifications_and_read_badge(app):
     teacher=login(app,'teacher')
     page=teacher.get('/bildirimler')
     assert page.status_code==200 and '2 okunmamış'.encode() in page.data
-    assert 'ayırmaz'.encode() in page.data
+    assert '48 saat ayrıldı'.encode() in page.data
     token=csrf(teacher,'/bildirimler')
     assert teacher.post(f'/bildirimler/{notification_id}/oku',data={'csrf_token':token}).status_code==302
     assert '1 okunmamış'.encode() in teacher.get('/bildirimler').data
     assert teacher.post(f'/bildirimler/{notification_id}/oku',data={'csrf_token':token}).status_code==302
     for role in ('student','admin'):
         stranger=login(app,role)
-        assert 'ayırmaz'.encode() not in stranger.get('/bildirimler').data
+        assert '48 saat ayrıldı'.encode() not in stranger.get('/bildirimler').data
         assert stranger.post(f'/bildirimler/{notification_id}/oku',data={'csrf_token':csrf(stranger,'/bildirimler')}).status_code==404
     with app.app_context():
         assert notification_service.unread_count(2)==0

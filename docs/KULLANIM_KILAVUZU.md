@@ -1,5 +1,17 @@
 # Kullanım Kılavuzu
 
+## Ödünç politikaları ve bildirimler
+
+Yönetici **Ayarlar → Ödünç ve ceza politikaları** ekranında üye türü başına ücret, süre, limit, yenileme ve toleransı ayarlar. İade edilmiş ödünçlerde kesin ceza tutarı korunur. Etkin ödünç **Süreyi uzat** düğmesiyle yenilenir. Başka bir üye bekliyorsa, ödünç gecikmişse veya yenileme hakkı bittiyse işlem reddedilir.
+
+**Bildirimler** ekranında tür filtresi, toplu okundu işlemi ve üye tercihleri bulunur. Ayırma süreleri ve hatırlatmalar için:
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app app:create_app refresh-circulation
+```
+
+Windows Görev Zamanlayıcı’da veya cron’da uygulama dizininden bu komutu beş dakikada bir çalıştırın. Aynı olay tekrar çalıştırıldığında bildirim yinelenmez.
+
 ## Üye kartı ve üye tanıma
 
 Üye **Üye Kartım** ekranından QR kodunu gösterir, PDF/PNG indirir veya kartı yazdırır. Yönetici **Üye Tanıma** ekranında kamera izni vererek QR kodunu tarar. Kamera açılamazsa üye numarası girilebilir. Bulunan kayıttan ödünç formuna üye seçili olarak geçilir ve etkin ödünçler için iade bağlantıları görünür. QR kod yalnız rastgele kart kimliğini içerir.

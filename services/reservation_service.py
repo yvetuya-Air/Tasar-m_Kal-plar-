@@ -35,6 +35,7 @@ def create_reservation(book_id, member_id, user_id):
             if db.execute('SELECT 1 FROM loans WHERE book_id=? AND member_id=? AND returned_on IS NULL',(book_id,member_id)).fetchone():
                 raise ReservationValidationError('Zaten ödünç aldığınız kitap için rezervasyon oluşturamazsınız.')
             reservation_id = db.execute('INSERT INTO reservations(book_id,member_id) VALUES(?,?)',(book_id,member_id)).lastrowid
+            NotificationService(db).publish('reserved', reservation_id, f'“{book["title"]}” için rezervasyonunuz onaylandı.', [member_id])
             db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)',(user_id,'reservation_created',f'Rezervasyon #{reservation_id}; kitap #{book_id}; üye #{member_id}'))
     except sqlite3.IntegrityError as error:
         raise ReservationValidationError('Rezervasyon kaydedilemedi; aktif rezervasyon ve üye bilgilerini kontrol edin.') from error
@@ -51,6 +52,7 @@ def cancel_reservation(reservation_id, user_id, owner_member_id=None, admin=Fals
         if row['status'] not in ('active','notified'):
             raise ReservationValidationError('Bu rezervasyon zaten sonlandırılmış.')
         db.execute("UPDATE reservations SET status='cancelled' WHERE id=?",(reservation_id,))
+        db.execute('DELETE FROM reservation_holds WHERE reservation_id=?', (reservation_id,))
         db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)',(user_id,'reservation_cancelled',f'Rezervasyon #{reservation_id} iptal edildi.'))
         NotificationService(db).publish_availability(row['book_id'])
 
@@ -76,7 +78,7 @@ def list_reservations(member_id=None, only_member=False, status='active', page=1
     count = db.execute(f'SELECT COUNT(*) FROM reservations r WHERE {where}',params).fetchone()[0]
     pages = max(1,(count+19)//20)
     page = min(max(page,1),pages)
-    rows = db.execute(f'SELECT r.*,b.title,m.full_name FROM reservations r JOIN books b ON b.id=r.book_id JOIN members m ON m.id=r.member_id WHERE {where} ORDER BY r.created_at,r.id LIMIT 20 OFFSET ?',(*params,(page-1)*20)).fetchall()
+    rows = db.execute(f'SELECT r.*,b.title,m.full_name,h.expires_at FROM reservations r JOIN books b ON b.id=r.book_id JOIN members m ON m.id=r.member_id LEFT JOIN reservation_holds h ON h.reservation_id=r.id WHERE {where} ORDER BY r.created_at,r.id LIMIT 20 OFFSET ?',(*params,(page-1)*20)).fetchall()
     queues = {row['book_id']:[item['id'] for item in eligible_queue(db,row['book_id'])] for row in rows}
     items = [{'row':row,'position':queues[row['book_id']].index(row['id'])+1 if row['id'] in queues[row['book_id']] else None} for row in rows]
     return items,count,page,pages

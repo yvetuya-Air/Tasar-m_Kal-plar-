@@ -108,6 +108,14 @@ def save_book(form, user_id, book_id=None, media=None):
             db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)', (user_id,action,f'Kitap #{book_id}: {book.title}'))
             if existing:
                 NotificationService(db).publish_availability(book_id)
+            elif book.category_id is not None:
+                subscribers = db.execute(
+                    """SELECT DISTINCT m.id FROM members m JOIN member_books f ON f.user_id=m.user_id
+                       JOIN books b ON b.id=f.book_id WHERE m.is_active=1 AND b.category_id=?""",
+                    (book.category_id,),
+                ).fetchall()
+                NotificationService(db).publish('new_book', book_id, f'Koleksiyona “{book.title}” eklendi.',
+                                                [row['id'] for row in subscribers])
     except sqlite3.IntegrityError as error:
         message = 'Bu ISBN zaten kayıtlı.' if 'books.isbn' in str(error) else 'Kitap kaydedilemedi. Adet aktif ödünç sayısından az olamaz; ilişkili kayıtları kontrol edin.'
         raise BookValidationError(message) from error

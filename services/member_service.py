@@ -4,6 +4,7 @@ import sqlite3
 from werkzeug.security import generate_password_hash
 from database import get_db
 from services.validation import escaped_like
+from services.notification_service import NotificationService
 
 
 class MemberValidationError(ValueError):
@@ -65,6 +66,8 @@ def save_member(data,user_id,member_id=None):
                 linked_user_id=db.execute("INSERT INTO users(username,password_hash,role) VALUES(?,?,'member')",(account_name,generate_password_hash(account_password))).lastrowid
                 db.execute('UPDATE members SET user_id=? WHERE id=?',(linked_user_id,member_id))
             db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)',(user_id,'member_saved',f'Üye #{member_id}: {name}'))
+            log_id = db.execute('SELECT last_insert_rowid()').fetchone()[0]
+            NotificationService(db).publish('membership', log_id, 'Üyelik bilgileriniz kaydedildi.', [member_id])
     except sqlite3.IntegrityError as error:
         message='Bu kullanıcı adı zaten kayıtlı.' if 'users.username' in str(error) else 'Bu e-posta adresi zaten kayıtlı veya üye bilgileri geçersiz.'
         raise MemberValidationError(message) from error
@@ -82,3 +85,5 @@ def set_active(member_id,active,user_id):
         if not active and member['is_active'] and member['user_id'] is not None:
             db.execute('UPDATE users SET session_version=session_version+1 WHERE id=?',(member['user_id'],))
         db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)',(user_id,'member_status',f'Üye #{member_id}: {"aktif" if active else "pasif"}'))
+        log_id = db.execute('SELECT last_insert_rowid()').fetchone()[0]
+        NotificationService(db).publish('membership', log_id, 'Üyelik durumunuz güncellendi.', [member_id])

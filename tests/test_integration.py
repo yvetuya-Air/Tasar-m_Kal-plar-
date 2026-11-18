@@ -90,7 +90,7 @@ def url_for_rule(rule):
     return result
 
 
-ADMIN_ONLY={'books.add','books.edit','books.delete','google_books.search','google_books.preview','member_cards.scan',
+ADMIN_ONLY={'books.add','books.edit','books.delete','google_books.search','google_books.preview','member_cards.scan','settings.circulation',
             'loans.borrow','loans.return_book','members.index','members.add','members.edit','members.status','members.history','dashboard.admin','categories.index'}
 MEMBER_ONLY={'dashboard.account','member_portal.my_books','member_portal.shelf','member_portal.history','member_portal.profile',
              'member_cards.card','member_cards.qr','member_cards.download'}
@@ -345,13 +345,13 @@ def test_complete_factory_adapter_strategy_observer_workflow_and_restart(tmp_pat
         assert row['penalty_cents']==600 and row['returned_on']=='2026-11-11'
         reservation=db.execute('SELECT * FROM reservations').fetchone()
         assert reservation['status']=='notified'
-        notification=db.execute('SELECT * FROM notifications').fetchone()
+        notification=db.execute('SELECT * FROM notifications WHERE reservation_id=?',(reservation['id'],)).fetchone()
         assert notification['member_id']==waiting
         notification_id=notification['id']
     waiter=login(app.test_client(),'flow_waiting','FlowMember!2026')
     owner=login(app.test_client(),'flow_first','FlowMember!2026')
-    assert 'ayırmaz'.encode() in waiter.get('/bildirimler').data
-    assert 'ayırmaz'.encode() not in owner.get('/bildirimler').data
+    assert 'sizin için 48 saat ayrıldı'.encode() in waiter.get('/bildirimler').data
+    assert 'sizin için 48 saat ayrıldı'.encode() not in owner.get('/bildirimler').data
     assert owner.post(f'/bildirimler/{notification_id}/oku',data={'csrf_token':csrf(owner,'/panel')}).status_code==404
     assert owner.post(f'/rezervasyonlar/{reservation["id"]}/iptal',data={'csrf_token':csrf(owner,'/panel')}).status_code==404
     assert waiter.post(f'/bildirimler/{notification_id}/oku',data={'csrf_token':csrf(waiter,'/panel')}).status_code==302

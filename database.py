@@ -87,6 +87,12 @@ def migrate_book_types(db, schema):
 def init_app(app):
     app.teardown_appcontext(close_db)
 
+    @app.cli.command('refresh-circulation')
+    def refresh_command():
+        from services.maintenance import refresh_circulation
+        expired, reminders = refresh_circulation()
+        echo_tr(f'{expired} ayırma süresi doldu; {reminders} yeni hatırlatma oluşturuldu.')
+
     @app.cli.command('demo-accounts')
     def demo_accounts_command():
         from services.demo_accounts import prepare_demo_accounts

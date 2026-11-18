@@ -91,6 +91,40 @@ CREATE TABLE IF NOT EXISTS activity_logs (
  id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE RESTRICT,
  action TEXT NOT NULL CHECK(length(trim(action))>0), details TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS circulation_settings (
+ key TEXT PRIMARY KEY,
+ value INTEGER NOT NULL CHECK(value>0)
+);
+CREATE TABLE IF NOT EXISTS loan_policies (
+ member_type TEXT PRIMARY KEY CHECK(member_type IN ('student','teacher','standard')),
+ daily_cents INTEGER NOT NULL CHECK(daily_cents>=0),
+ max_cents INTEGER NOT NULL CHECK(max_cents>=0),
+ loan_days INTEGER NOT NULL CHECK(loan_days>0),
+ max_books INTEGER NOT NULL CHECK(max_books>0),
+ renewals INTEGER NOT NULL CHECK(renewals>=0),
+ grace_days INTEGER NOT NULL CHECK(grace_days>=0)
+);
+CREATE TABLE IF NOT EXISTS loan_renewals (
+ id INTEGER PRIMARY KEY,
+ loan_id INTEGER NOT NULL REFERENCES loans(id) ON DELETE RESTRICT,
+ old_due_on TEXT NOT NULL,
+ new_due_on TEXT NOT NULL,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS reservation_holds (
+ reservation_id INTEGER PRIMARY KEY REFERENCES reservations(id) ON DELETE CASCADE,
+ expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS notification_events (
+ notification_id INTEGER PRIMARY KEY REFERENCES notifications(id) ON DELETE CASCADE,
+ kind TEXT NOT NULL,
+ event_key TEXT NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS notification_preferences (
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ kind TEXT NOT NULL,
+ PRIMARY KEY(member_id,kind)
+);
 CREATE UNIQUE INDEX IF NOT EXISTS one_reservation_notification ON notifications(reservation_id) WHERE reservation_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS reservation_queue ON reservations(book_id,created_at,id) WHERE status IN ('active','notified');
 CREATE INDEX IF NOT EXISTS unread_member_notifications ON notifications(member_id) WHERE is_read=0;
