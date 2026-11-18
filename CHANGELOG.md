@@ -2,6 +2,7 @@
 
 ## V2.0 geliştirme
 
+- Gösterim koleksiyonundaki örnek e-kitap yerel, iki sayfalı bir PDF ile açılır. `seed-demo` eski örnek bağlantısını da günceller.
 - Aşama 23 — Regresyon ve tarayıcı denetimi, veri geçişi doğrulaması ve güvenlik düzeltmeleri.
 - Aşama 22 — Üç kitap oluşturucusu, iki kaynaklı JSON karşılaştırması ve yalıtılmış Observer senaryosu.
 - Aşama 21 — Giriş sınırlaması, tek kullanımlık parola sıfırlama, işlem geçmişi ve doğrulanan SQLite yedeği.

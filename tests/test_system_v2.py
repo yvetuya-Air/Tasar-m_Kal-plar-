@@ -48,4 +48,4 @@ def test_backup_roundtrip_and_access(app):
     assert admin.get('/panel').status_code == 302
     with app.app_context():
         assert get_db().execute('SELECT title FROM books WHERE id=1').fetchone()[0] != 'Değişiklik'
-        assert get_db().execute('SELECT content FROM book_media').fetchone()[0] == sample
+        assert get_db().execute("SELECT content FROM book_media WHERE mime='audio/wav'").fetchone()[0] == sample

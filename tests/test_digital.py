@@ -41,7 +41,7 @@ def test_pdf_access_progress_bookmarks_and_resume(app):
     assert upload(administrator, 'kitap.pdf', pdf_bytes(), 'ebook').status_code == 302
     with app.app_context():
         db = get_db()
-        book = db.execute('SELECT book_id FROM book_media').fetchone()['book_id']
+        book = db.execute("SELECT id FROM books WHERE title='Dijital deneme'").fetchone()['id']
         member_id = db.execute('SELECT id FROM members WHERE user_id IS NOT NULL').fetchone()['id']
     base = f'/dijital-kutuphane/{book}'
     assert member.get(f'{base}/sayfa/1').status_code == 403
@@ -84,4 +84,19 @@ def test_audio_factory_and_byte_ranges(app):
 def test_invalid_upload_does_not_create_book(app, filename, kind, content, rights):
     assert upload(login(app), filename, content(), kind, rights).status_code == 422
     with app.app_context():
-        assert get_db().execute('SELECT count(*) FROM book_media').fetchone()[0] == 0
+        assert get_db().execute("SELECT count(*) FROM books WHERE title='Dijital deneme'").fetchone()[0] == 0
+
+
+def test_seed_repairs_legacy_demo_link_without_replacing_book(app):
+    from seed import seed_demo
+
+    with app.app_context(), get_db() as db:
+        db.execute('DELETE FROM book_media WHERE book_id=2')
+        db.execute("UPDATE books SET managed_media=0,file_url='https://example.invalid/demo.pdf' WHERE id=2")
+    with app.app_context():
+        assert seed_demo(get_db()) is False
+        assert seed_demo(get_db()) is False
+    client = login(app)
+    assert b'example.invalid/demo.pdf' not in client.get('/dijital-kutuphane').data
+    assert client.get('/dijital-kutuphane/2/sayfa/1').data.startswith(b'\xff\xd8')
+    assert client.get('/dijital-kutuphane/2/sayfa/2').data.startswith(b'\xff\xd8')
