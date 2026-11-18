@@ -26,7 +26,7 @@ def test_schema_and_integrity(db):
     assert tables == {'users','members','categories','books','loans','reservations','notifications','activity_logs',
                       'book_media','reading_progress','reading_bookmarks','member_books','member_cards',
                       'circulation_settings','loan_policies','loan_renewals','reservation_holds',
-                      'notification_events','notification_preferences'}
+                      'notification_events','notification_preferences','login_attempts','password_resets'}
     assert db.execute('PRAGMA foreign_keys').fetchone()[0] == 1
     assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
     assert not db.execute('PRAGMA foreign_key_check').fetchall()

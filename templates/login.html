@@ -21,7 +21,7 @@
       <label for="password">Parola</label>
       <input id="password" name="password" type="password" placeholder="Parolanız" autocomplete="current-password" maxlength="256" required>
       <button class="button" type="submit">Giriş yap <span aria-hidden="true">→</span></button>
-    </form>
+    </form><p class="note"><a href="{{ url_for('auth.reset') }}">Parolamı sıfırla</a></p>
     <p class="note">Hesap bilgilerinizi kütüphane yöneticinizden alabilirsiniz. Herkese açık kayıt sunulmamaktadır.</p>
     <div class="login-footer"><span aria-hidden="true">◇</span> Yönetici ve üye hesaplarıyla güvenli erişim</div>
   </section>

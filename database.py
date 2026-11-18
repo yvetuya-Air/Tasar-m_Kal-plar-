@@ -93,6 +93,37 @@ def init_app(app):
         expired, reminders = refresh_circulation()
         echo_tr(f'{expired} ayırma süresi doldu; {reminders} yeni hatırlatma oluşturuldu.')
 
+    @app.cli.command('issue-password-reset')
+    @click.argument('username')
+    def issue_reset_command(username):
+        from services.account_security import issue_reset
+        try:
+            token = issue_reset(username)
+        except LookupError as error:
+            raise click.ClickException(str(error)) from error
+        echo_tr(token)
+
+    @app.cli.command('backup-db')
+    @click.argument('destination', type=click.Path(path_type=Path, dir_okay=False))
+    def backup_command(destination):
+        from services.backups import write_backup
+        try:
+            result = write_backup(app.config['DATABASE'], destination)
+        except (ValueError, OSError, sqlite3.Error) as error:
+            raise click.ClickException(str(error)) from error
+        echo_tr(f'Yedek hazır: {result}')
+
+    @app.cli.command('restore-db')
+    @click.argument('source', type=click.Path(path_type=Path, exists=True, dir_okay=False))
+    def restore_command(source):
+        from services.backups import restore_backup
+        click.confirm('Sunucunun durdurulduğunu ve veritabanını geri yüklemeyi onaylıyor musunuz?', abort=True)
+        try:
+            previous = restore_backup(app.config['DATABASE'], source)
+        except (ValueError, OSError, sqlite3.Error) as error:
+            raise click.ClickException(str(error)) from error
+        echo_tr(f'Geri yükleme tamamlandı. Önceki yedek: {previous}')
+
     @app.cli.command('demo-accounts')
     def demo_accounts_command():
         from services.demo_accounts import prepare_demo_accounts

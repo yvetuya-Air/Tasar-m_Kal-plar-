@@ -41,6 +41,7 @@ def change_password(user, old, new, confirmation):
         )
         if result.rowcount != 1:
             raise ValueError('Oturum değişti. Tekrar giriş yapın.')
+        db.execute('DELETE FROM password_resets WHERE user_id=?', (user.id,))
         db.execute("INSERT INTO activity_logs(user_id,action,details) VALUES(?,'password_changed','Parola değiştirildi')", (user.id,))
 
 

@@ -125,6 +125,19 @@ CREATE TABLE IF NOT EXISTS notification_preferences (
  kind TEXT NOT NULL,
  PRIMARY KEY(member_id,kind)
 );
+CREATE TABLE IF NOT EXISTS login_attempts (
+ id INTEGER PRIMARY KEY,
+ account_bucket TEXT NOT NULL,
+ address_bucket TEXT NOT NULL,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS login_attempt_account ON login_attempts(account_bucket,created_at);
+CREATE INDEX IF NOT EXISTS login_attempt_address ON login_attempts(address_bucket,created_at);
+CREATE TABLE IF NOT EXISTS password_resets (
+ user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ token_hash TEXT NOT NULL UNIQUE,
+ expires_at TEXT NOT NULL
+);
 CREATE UNIQUE INDEX IF NOT EXISTS one_reservation_notification ON notifications(reservation_id) WHERE reservation_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS reservation_queue ON reservations(book_id,created_at,id) WHERE status IN ('active','notified');
 CREATE INDEX IF NOT EXISTS unread_member_notifications ON notifications(member_id) WHERE is_read=0;

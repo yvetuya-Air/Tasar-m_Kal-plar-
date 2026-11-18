@@ -143,3 +143,6 @@ Test verisi `.test-tmp` altındadır; ana veritabanını temizlemek gerekmez. Ge
 | Eski CSS/JS | Ctrl+F5; doğru süreç ve portu kontrol edin. |
 
 [Ana sayfa](../README.md) · [Kullanım](KULLANIM_KILAVUZU.md) · [Mimari](MIMARI.md)
+## V2 yükseltmesi
+
+Sunucuyu durdurun, SQLite dosyasının [yedekleme komutuyla](GUVENLIK.md) yedeğini alın ve `init-db` ile `check-db` çalıştırın. Dijital dosyalar yeni yedeklerde SQLite verisiyle birlikte tutulur. Var olan kurulumda `seed-demo` komutunu çalıştırmanız gerekmez.
