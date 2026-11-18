@@ -2,7 +2,7 @@
 {% block title %}Kitaplar · Kütüphane{% endblock %}
 {% block content %}
 <div class="page-heading"><div><span class="badge">KÜTÜPHANE KOLEKSİYONU</span><h1>Kitaplar</h1><p>Fiziksel ve elektronik kitapları keşfedin.</p></div>
-{% if g.user.role == 'admin' %}<div class="form-actions"><a class="button secondary-button" href="{{ url_for('google_books.search') }}">Harici Katalogdan Kitap Ekle</a><a class="button" href="{{ url_for('books.add') }}">+ Kitap ekle</a></div>{% endif %}</div>
+<div class="form-actions"><a class="button secondary-button" href="{{ url_for('google_books.discover') }}">Kitap Keşfet</a>{% if g.user.role == 'admin' %}<a class="button" href="{{ url_for('books.add') }}">+ Kitap ekle</a>{% endif %}</div></div>
 <section class="panel catalog">
   <form class="search-form" method="get" action="{{ url_for('books.index') }}">
     <label for="q">Koleksiyonda ara</label><div class="search-controls"><input id="q" name="q" value="{{ query }}" maxlength="200" placeholder="Kitap adı, yazar veya ISBN"><button class="button" type="submit">Ara</button>{% if query %}<a href="{{ url_for('books.index') }}">Temizle</a>{% endif %}</div>

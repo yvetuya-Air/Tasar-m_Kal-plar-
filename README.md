@@ -18,7 +18,7 @@ Kütüphane Yönetim Sistemi, kitap koleksiyonu ile üye, ödünç, iade ve reze
 
 - Yönetici ve Üye rolleri; parola özeti, süreli oturum, sunucu tarafı yetkilendirme ve CSRF koruması.
 - Fiziksel ve elektronik kitap ekleme, düzenleme, arama; geçmişi olmayan kitabı silme.
-- Google Books ve Open Library ile sayfalı başlık, yazar ve ISBN araması, kota durumunda kaynak geçişi, düzenlenebilir önizleme ve ISBN tekrar denetimi. [Harici katalog kılavuzu](docs/ADAPTER.md)
+- Üye ve yönetici için **Kitap Keşfet** sayfası. Google Books ve Open Library ile sayfalı başlık, yazar ve ISBN araması, otomatik kaynak geçişi, ayrıntılı önizleme ve yöneticiye özel içe aktarma. [Harici katalog kılavuzu](docs/ADAPTER.md)
 - Üye ekleme, düzenleme, pasifleştirme, etkinleştirme ve son 50 ödüncün geçmişi; isteğe bağlı bağlı Üye hesabı.
 - Stok ve kronolojik rezervasyon sırası denetimli ödünç verme; atomik iade ve üyelik türüne göre ceza.
 - Kullanılamayan kitap için rezervasyon, iptal ve kişisel uygulama içi bildirimler.

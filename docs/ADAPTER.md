@@ -1,14 +1,14 @@
 # Adapter — Harici katalog entegrasyonu
 
-Yönetici, **Kitaplar → Harici Katalogdan Kitap Ekle** ekranında başlık, yazar ve ISBN ile arama yapar. Alanlar birlikte uygulanır. Google Books varsayılan kaynaktır. Open Library kaynak listesinden doğrudan seçilebilir. Her sayfada en fazla 12 kayıt gösterilir.
+Üyeler ve yöneticiler **Kitap Keşfet** ekranında başlık, yazar ve ISBN ile arama yapabilir. Alanlar birlikte uygulanır. Google Books varsayılan kaynaktır. Open Library kaynak listesinden seçilebilir. Her sayfada en fazla 12, bir aramada en fazla 100 sayfa gösterilir.
 
-Google Books araması kota, bağlantı veya yanıt hatasıyla kesilirse aynı sorgu Open Library’nin ilk sayfasında çalıştırılır. Arayüz hatayı ve sonuçların kaynağını gösterir. İki kaynak da erişilemiyorsa hata mesajı gösterilir. Başarılı boş arama, boş sonuç olarak gösterilir.
+Seçilen sağlayıcı kota, bağlantı veya yanıt hatası verirse aynı sorgu diğer sağlayıcının ilk sayfasında denenir. Arayüz hatayı ve her kaydın kaynağını gösterir. İki sağlayıcı da erişilemiyorsa iki hata da gösterilir. Başarılı boş arama boş sonuç olarak gösterilir. Ayrıntı istekleri seçilen eserin sağlayıcısına bağlıdır.
 
 ## Kayıt akışı
 
-**Seç ve düzenle** dış kaydı düzenlenebilir bir taslağa dönüştürür. Başlık, yazar, ISBN, kapak adresi, açıklama, yayınevi, yıl ve dil bilgileri mevcut olduklarında doldurulur. Open Library açıklaması eser kaydından alınır. Baskı bilgileri sağlayıcının döndürdüğü alanlara bağlıdır. Eksik zorunlu bilgileri, kitap türünü ve raf veya dosya adresini yönetici tamamlar. Kaydetme mevcut Factory Method yolundan geçer ve ISBN-10/ISBN-13 tekrar denetimini kullanır.
+**Ayrıntıları gör** dış kaydın bibliyografik bilgilerini ve açıklamasını açar. Google Books tam tarih sağladığında tarih, yıl sağladığında yıl gösterilir. Open Library arama verisi yayın yılı sağlar. **İçe aktar ve düzenle** ile yönetici kaydı taslağa çevirir. Başlık, yazar, ISBN, kapak adresi, açıklama, yayınevi, yıl ve dil bilgileri mevcut olduklarında doldurulur. Open Library açıklaması eser kaydından alınır. Baskı bilgileri sağlayıcının döndürdüğü alanlara bağlıdır. Kaydetme mevcut Factory Method yolundan geçer ve ISBN-10/ISBN-13 tekrar denetimini kullanır.
 
-Kapak URL’si katalogda saklanır ve tarayıcı tarafından yüklenir. İzinli alan adları Google Books ve Open Library kapak hizmetiyle sınırlıdır. Açıklama metin olarak saklanır ve HTML kaçışından geçirilir. Arama ve önizleme yönetici yetkisi ve CSRF denetimi gerektirir.
+Kapak URL’si katalogda saklanır ve tarayıcı tarafından yüklenir. İzinli alan adları Google Books ve Open Library kapak hizmetiyle sınırlıdır. Açıklama metin olarak saklanır ve HTML kaçışından geçirilir. Arama ve ayrıntı için oturum ve CSRF denetimi uygulanır. İçe aktarma ve kaydetme yönetici yetkisi gerektirir.
 
 ## Sınıflar
 
@@ -37,3 +37,9 @@ Anahtar uygulama sunucusunda kalır. Google’ın uyguladığı kota Cloud Conso
 Sunucuyu durdurup SQLite yedeği aldıktan sonra `init-db` ve `check-db` çalıştırın. Geçiş mevcut kitaplara boş bırakılabilen `cover_url`, `description`, `publisher`, `publication_year` ve `language` sütunlarını ekler. Kitap kimlikleri, ödünçler ve rezervasyon ilişkileri korunur. [Kurulum ve geçiş adımları](KURULUM.md).
 
 [Google Books API](https://developers.google.com/books/docs/v1/using) · [Open Library Search API](https://openlibrary.org/dev/docs/api/search) · [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers)
+
+## Sağlayıcı sınırları
+
+Google Books bir arama isteğinde en fazla 40 sonuç destekler. Uygulama 12 sonuç ister. Google Cloud kotası proje ve yapılandırmaya bağlıdır. Canlı geliştirme denemesi kota yanıtı verdi.
+
+Open Library varsayılan olarak saniyede bir isteğe izin verir. Hizmetin tanımlanmış istemciler için açıkladığı sınır saniyede üç istektir. Tanımlama için hizmet, User-Agent başlığında uygulama adı ve iletişim bilgisi ister. Open Library araması öncelikle eserleri listeler. ISBN, kapak, açıklama veya baskı bilgisi her eserde bulunmayabilir. [Open Library kullanım kuralları ve hız sınırları](https://openlibrary.org/developers/api#rate-limits)

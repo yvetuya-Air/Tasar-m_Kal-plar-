@@ -20,7 +20,7 @@
     <a class="brand" href="{{ url_for('dashboard.panel') }}"><span class="brand-mark">{{ icon('book') }}</span><span>Kütüphane<small>YÖNETİM SİSTEMİ</small></span></a>
     <span class="nav-caption">ÇALIŞMA ALANI</span>
     <nav class="sidebar-nav" aria-label="Ana menü">
-      {% set links=[('dashboard.panel','home','Genel Bakış','dashboard'),('books.index','book','Kitaplar','books')] %}
+      {% set links=[('dashboard.panel','home','Genel Bakış','dashboard'),('books.index','book','Kitaplar','books'),('google_books.discover','search','Kitap Keşfet','google_books')] %}
       {% if g.user.role == 'admin' %}{% set links=links+[('members.index','users','Üyeler','members')] %}{% endif %}
       {% set links=links+[('loans.index','loans','Ödünç İşlemleri','loans'),('reservations.index','calendar','Rezervasyonlar','reservations'),('notifications.index','bell','Bildirimler','notifications')] %}
       {% for endpoint,symbol,label,prefix in links %}{% set selected=request.endpoint == endpoint if prefix == 'dashboard' else request.blueprint == prefix %}<a href="{{ url_for(endpoint) }}" class="nav-item {{ 'active' if selected else '' }}" {% if selected %}aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span>{% if prefix == 'notifications' %}<span class="notification-count" aria-label="{{ unread_notifications }} okunmamış bildirim">{{ unread_notifications }}</span>{% endif %}</a>{% endfor %}

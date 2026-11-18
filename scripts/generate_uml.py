@@ -57,12 +57,15 @@ diagram('uml-factory.svg',
     edge('M130 335V375H655V335','oluşturur',390,369)+edge('M385 335V405H910V335','oluşturur',650,398))
 
 diagram('uml-adapter.svg',
-    box(410,15,'BookDataProvider',['+ search_books()','+ get_book()'],True)+
-    box(60,190,'GoogleBooksAdapter',['+ adapt(item)','- api : GoogleBooksAPI'])+
-    box(760,190,'GoogleBooksAPI',['+ search_volumes(q)','+ get_volume(id)'])+
-    box(410,305,'BookImportData',['title / author / isbn','+ to_form()'])+
-    edge('M170 190V145H520V115',inherit=True)+edge('M280 240H760','içerir ve çağırır',520,229)+
-    edge('M170 290V355H410','iç biçime dönüştürür',290,344))
+    box(410,15,'BookDataProvider',['+ search_page()','+ get_book()'],True)+
+    box(255,170,'GoogleBooksAdapter',['+ adapt(item)','- api : GoogleBooksAPI'])+
+    box(565,170,'OpenLibraryAdapter',['+ adapt(work_id, doc, isbn)','- api : OpenLibraryAPI'])+
+    box(15,170,'GoogleBooksAPI',['+ search_volumes(q)','+ get_volume(id)'])+
+    box(805,170,'OpenLibraryAPI',['+ search_works(query)','+ get_work(id)'])+
+    box(410,315,'BookImportData',['title / author / isbn','+ to_form()'])+
+    edge('M365 170V145H520V115',inherit=True)+edge('M675 170V145H520V115',inherit=True)+
+    edge('M255 220H235')+edge('M785 220H805')+
+    edge('M365 270V365H410')+edge('M675 270V365H630'))
 
 diagram('uml-strategy.svg',
     box(65,30,'PenaltyCalculator',['+ set_strategy(strategy)','+ calculate(due,return)'])+

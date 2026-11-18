@@ -81,6 +81,41 @@ def test_google_pagination_and_normalized_cache(app, fake_http):
     assert again.status_code == 200 and fake_http.get.call_count == 2
 
 
+def test_open_library_timeout_falls_back_to_google(app, fake_http, monkeypatch):
+    http = Mock(side_effect=requests.Timeout('özel bağlantı bilgisi'))
+    monkeypatch.setattr(requests, 'get', http)
+    client = login(app)
+    data = {'csrf_token': csrf(client, '/kitap-kesfet'), 'title': 'Kitap',
+            'source': 'open_library', 'page': '2'}
+    result = client.post('/kitap-kesfet', data=data)
+    assert result.status_code == 200
+    assert 'Google Books sonuçları gösteriliyor'.encode() in result.data
+    assert 'Kaynak · Google Books'.encode() in result.data
+    assert 'özel bağlantı bilgisi'.encode() not in result.data
+    assert fake_http.get.call_args.kwargs['params']['startIndex'] == 0
+
+
+@pytest.mark.parametrize('role', ['admin', 'member'])
+def test_discovery_details_and_import_role(app, fake_http, role):
+    item = volume()
+    item['volumeInfo'].update(publishedDate='1988-10-15', description='Ayrıntılı açıklama')
+    fake_http.get.side_effect = lambda url, **kwargs: response(
+        {'items': [item], 'totalItems': 1} if url.endswith('/volumes') else item
+    )
+    client = login(app, role)
+    assert b'/kitap-kesfet' in client.get('/kitaplar').data
+    token = csrf(client, '/kitap-kesfet')
+    search = client.post('/kitap-kesfet', data={'csrf_token': token, 'title': 'Kitap'})
+    assert b'1988-10-15' in search.data
+    assert b'/kitap-kesfet/ayrinti' in search.data
+    data = {'csrf_token': token, 'source_id': item['id']}
+    detail = client.post('/kitap-kesfet/ayrinti', data=data)
+    assert detail.status_code == 200 and 'Ayrıntılı açıklama'.encode() in detail.data
+    assert (b'/kitaplar/google/aktar' in detail.data) == (role == 'admin')
+    assert client.post('/kitaplar/google/aktar', data=data).status_code == (200 if role == 'admin' else 403)
+    assert fake_http.get.call_count == 2
+
+
 def test_quota_fallback_import_persists_metadata(app, fake_http, monkeypatch):
     fake_http.get.return_value = response({}, 429)
     fake_http.get.side_effect = None

@@ -20,6 +20,7 @@ class BookImportData:
     publisher: str = ''
     publication_year: int | None = None
     language: str = ''
+    publication_date: str = ''
 
     def to_form(self):
         return {'title':self.title, 'author':self.author, 'isbn':self.isbn,
@@ -158,7 +159,9 @@ class GoogleBooksAdapter(BookDataProvider):
         isbn = isbns.get('ISBN_13',isbns.get('ISBN_10',''))
         links = info.get('imageLinks')
         thumbnail = safe_thumbnail(links.get('thumbnail') or links.get('smallThumbnail')) if isinstance(links,dict) else None
+        date = clean_text(info.get('publishedDate'), 32)
+        year = publication_year(date)
         return BookImportData(
             item['id'], title, author, isbn, thumbnail, import_warnings(title, author, isbn),
             clean_text(info.get('description'), 10000), clean_text(info.get('publisher'), 200),
-            publication_year(info.get('publishedDate')), clean_text(info.get('language'), 50))
+            year, clean_text(info.get('language'), 50), date if year else '')

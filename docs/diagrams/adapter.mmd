@@ -31,8 +31,13 @@ classDiagram
         +author
         +isbn
         +thumbnail
+        +publication_date
         +warnings
         +to_form()
+    }
+    class BookSearchPage {
+        +books
+        +has_next
     }
     BookDataProvider <|-- GoogleBooksAdapter
     BookDataProvider <|-- OpenLibraryAdapter
@@ -40,3 +45,4 @@ classDiagram
     OpenLibraryAdapter --> OpenLibraryAPI : api
     GoogleBooksAdapter ..> BookImportData : dönüştürür
     OpenLibraryAdapter ..> BookImportData : dönüştürür
+    BookSearchPage o-- BookImportData : sonuçlar

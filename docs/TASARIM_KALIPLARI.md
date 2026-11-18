@@ -2,7 +2,7 @@
 
 **Ders:** EBLG443 — Tasarım Kalıpları
 
-**Proje:** Kütüphane Yönetim Sistemi · Aşama 11
+**Proje:** Kütüphane Yönetim Sistemi · Aşama 13
 
 ## İnceleme yöntemi
 
@@ -135,18 +135,20 @@ Oluşturma sorumluluğu rotalardan ayrılır, ürün kuralları kapsüllenir ve 
 
 ### Tanım, problem ve kullanım amacı
 
-Adapter, uyumsuz bir sağlayıcı arayüzünü istemcinin beklediği sözleşmeye dönüştüren yapısal kalıptır. Google Books `volumeInfo`, yazar listesi ve `industryIdentifiers` döndürür; uygulama tekil title, author, isbn ve düzenlenebilir form verisi bekler. Amaç dış JSON biçiminin rotalara ve kitap hizmetine yayılmasını önlemektir.
+Adapter, uyumsuz bir sağlayıcı arayüzünü istemcinin beklediği sözleşmeye dönüştüren yapısal kalıptır. Google Books `volumeInfo` ve `industryIdentifiers`, Open Library ise eser ve baskı kayıtları döndürür. İki adaptör de sonuçları ortak `BookImportData` ve `BookSearchPage` biçimine dönüştürür.
 
 ### Çözüm ve sınıf sorumlulukları
 
 | Sınıf | Rol ve sorumluluk |
 | --- | --- |
-| BookDataProvider | Hedef soyut arayüz: search_books ve get_book |
+| BookDataProvider | Hedef soyut arayüz. search_page, search_books ve get_book |
 | GoogleBooksAPI | Uyarlanan sınıf; HTTP, durum/JSON hata çevirisi, sabit API adresi |
 | GoogleBooksAdapter | Hedef arayüzü uygular; API nesnesini bileşimle tutar ve dış veriyi dönüştürür |
+| OpenLibraryAPI | Sayfalı eser araması ve eser ayrıntısı için HTTP istemcisi |
+| OpenLibraryAdapter | Eser, baskı ve kapak verilerini hedef arayüze uyarlar |
 | BookImportData | Değiştirilemez iç aktarım verisi; uyarılar, güvenli kapak ve to_form |
 
-Bu bir nesne adaptörüdür: Adapter, GoogleBooksAPI'den kalıtım almaz; onu `api` alanında içerir. Sağlayıcı hataları BookProviderError ile sunuma aktarılır. Bu hata sınıfı veri uyarlama sözleşmesinin yerine geçmez.
+Her adaptör HTTP istemcisini `api` alanında bileşimle tutar. Sağlayıcı hataları `BookProviderError` ile rotaya aktarılır. Rota arama sırasında diğer sağlayıcıyı dener. İçe aktarma taslağı, mevcut Factory Method aracılığıyla fiziksel veya elektronik kitaba dönüştürülür. [Sağlayıcı davranışları ve sınırları](ADAPTER.md)
 
 ### UML sınıf diyagramı ve gerçek kaynak kod
 
@@ -157,13 +159,22 @@ classDiagram
     direction TB
     class BookDataProvider {
         <<abstract>>
+        +search_page(title, author, isbn, page)
         +search_books(title, author, isbn)
         +get_book(source_id)
     }
     class GoogleBooksAPI {
         +__init__(api_key, http)
-        +search_volumes(query)
+        +search_volumes(query, start_index)
         +get_volume(volume_id)
+    }
+    class OpenLibraryAPI {
+        +search_works(query, page, limit)
+        +get_work(work_id)
+    }
+    class OpenLibraryAdapter {
+        +search_page(title, author, isbn, page)
+        +get_book(source_id)
     }
     class GoogleBooksAdapter {
         +__init__(api)
@@ -181,8 +192,11 @@ classDiagram
         +to_form()
     }
     BookDataProvider <|-- GoogleBooksAdapter
+    BookDataProvider <|-- OpenLibraryAdapter
     GoogleBooksAdapter --> GoogleBooksAPI : api
+    OpenLibraryAdapter --> OpenLibraryAPI : api
     GoogleBooksAdapter ..> BookImportData : dönüştürür
+    OpenLibraryAdapter ..> BookImportData : dönüştürür
 ```
 
 Kaynak: [patterns/adapter.py](../patterns/adapter.py), `BookDataProvider`.
@@ -254,7 +268,7 @@ Kaynaklar: [Adapter](../patterns/adapter.py), [HTTP istemcisi](../services/googl
 
 ### Projedeki uygulaması ve çalışma senaryosu
 
-Yönetici başlık/yazar/ISBN alanlarından en az birini gönderir. Adapter arama terimlerini oluşturur; ISBN kontrol basamağını doğrular. API en fazla 12 kitap ister. Başlık ve yazar eksikse boş değer ve Türkçe uyarı üretilir; ISBN-13 önceliklidir, geçerli ISBN-10 ikinci seçenektir. Yazarlar virgülle birleştirilir; bozuk/tekrarlı dış kimlikler ayıklanır. Kapak yalnız izinli Google alanlarından alınır.
+Üye veya yönetici başlık, yazar ve ISBN alanlarından en az birini gönderir. Ortak doğrulama ISBN kontrol basamağını denetler. Her istemci bir sayfada en fazla 12 kayıt ister. Adaptörler eksik başlık ve yazar alanlarında Türkçe uyarı üretir. Yazarlar virgülle birleştirilir, bozuk veya tekrarlı dış kimlikler ayıklanır. Kapak adresleri Google Books ve Open Library kapak alanlarıyla sınırlıdır. Yalnız yönetici ayrıntıdan içe aktarma formuna geçebilir.
 
 Seçilen kayıt API'den kimliğiyle yeniden okunur, sonra BookImportData.to_form ile forma aktarılır. Kayıt henüz oluşmaz. Kullanıcı eksikleri düzeltir, tür/adet/raf veya dosya adresini belirler ve Factory Method üzerinden kaydeder. ISBN-10/13 eşdeğer tekrarları book_service tarafından reddedilir.
 

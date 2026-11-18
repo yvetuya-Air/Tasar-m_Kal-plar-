@@ -45,13 +45,13 @@ Katalog araması başlık, yazar veya ISBN üzerinde yapılır. Türkçe I/İ e�
 
 ## 4. Harici katalog entegrasyonu
 
-1. Yönetici olarak **Kitaplar → Harici Katalogdan Kitap Ekle** düğmesine basın.
+1. Giriş yaptıktan sonra **Kitap Keşfet** sayfasını açın.
 2. Başlık, yazar veya ISBN alanlarından en az birini doldurun. Birden fazla alan birlikte aranır.
 3. Google Books veya Open Library kaynağını seçip **Ara** düğmesine basın. Bir sayfada en fazla 12 sonuç görüntülenir.
-4. **Seç ve düzenle** ile kaydı önizleme formuna aktarın. Bu adım henüz SQLite'a yazmaz.
+4. **Ayrıntıları gör** ile kitabın bilgilerini açın. Yöneticiyseniz **İçe aktar ve düzenle** ile taslağı açabilirsiniz.
 5. Kapak, açıklama ve bibliyografik alanları kontrol edin. Eksik bilgileri tamamlayın. Tür, adet/lisans, raf veya dosya adresini belirleyip **Kitabı ekle** ile kaydedin.
 
-Arama alanları seçilen sağlayıcıya gönderilir. Google Books erişiminde sorun çıkarsa uygulama Open Library’yi dener ve sonuçların kaynağını gösterir. [Harici katalog kılavuzu](ADAPTER.md)
+Arama alanları seçilen sağlayıcıya gönderilir. Sağlayıcıya erişimde sorun çıkarsa uygulama diğer kaynağı dener ve sonuçların kaynağını gösterir. [Harici katalog kılavuzu](ADAPTER.md)
 
 ## 5. Üye yönetimi
 

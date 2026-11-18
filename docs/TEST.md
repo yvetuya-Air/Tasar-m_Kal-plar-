@@ -3,9 +3,10 @@
 ## Aşama 13 — Harici katalog doğrulaması
 
 - V1 başlangıç ölçümü: `python -m pytest -q` ile 374 test geçti.
-- Aşama 13: aynı komutla 385 test geçti. Yeni senaryolar iki sağlayıcının sayfalamasını, Open Library başlık/yazar/ISBN sorgularını, bozuk yanıtları, kota sonrası geçişi, önbellek süresini, formdan SQLite’a kaydı ve V1 şema geçişini kapsar. Otomatik pakette dış HTTP yanıtları taklit edilir.
+- İlk Aşama 13 çalıştırmasında 385 test geçti. Kitap Keşfet ve iki yönlü kaynak geçişi eklendikten sonra tam paket 388 testin tamamını 243,39 saniyede geçti. Senaryolar iki sağlayıcının sayfalamasını, bozuk yanıtları, kota ve zaman aşımı sonrası geçişi, önbelleği, ISBN tekrar denetimini, üye ve yönetici yetkilerini, SQLite kaydını ve V1 şema geçişini kapsar. Otomatik pakette dış HTTP yanıtları taklit edilir.
 - Canlı Open Library denemesinde `9780140328721` ISBN araması ve ayrıntı isteği başarılı oldu. Kayıtta başlık, yazar, ISBN, yayınevi, yayın yılı, dil, kapak adresi ve açıklama mevcuttu.
-- Canlı Google Books denemesi kota yanıtı verdi. Kota sonrası uygulama akışı, iki dış yanıtı taklit eden entegrasyon testinde doğrulandı.
+- Bağımsız SQLite veritabanıyla yapılan canlı Kitap Keşfet denemesinde Google Books kota yanıtı verdi. Uygulama Open Library sonuçlarına geçti ve kitap ayrıntısını HTTP 200 ile açtı.
+- Chromium denemesinde 1280 piksel açık tema ve 390 piksel koyu tema kullanıldı. Sağlayıcı taklidiyle arama, yayın tarihi, ayrıntı ve yönetici içe aktarma formu doğrulandı. Eğitim sayfası değişikliklerinden sonra ayrıca 14 hedefli ön yüz testi geçti.
 - Yerel SQLite veritabanı önce SQLite backup API ile yedeklendi. Geçişten sonra sekiz tablodaki tüm eski sütun değerleri yedekle karşılaştırıldı. `integrity_check` ve `foreign_key_check` başarılı oldu.
 
 ## Aşama 12 — son teslim doğrulaması

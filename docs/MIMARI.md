@@ -178,7 +178,7 @@ Rezervasyon geçişleri: `active → notified/cancelled/fulfilled`, `notified �
 
 Form → rol/CSRF → book_service.prepare_book → somut BookCreator.prepare_book → create_book → ürün doğrulaması → ISBN/stok/geçmiş kuralları → kitap ve etkinlik kaydı → commit → yönlendirme.
 
-Harici arama seçilen adaptöre, HTTP istemcisine ve sağlayıcıya gider. İki adaptör de dış JSON yanıtını BookImportData biçimine dönüştürür. Düzenlenebilir taslak, mevcut Factory Method kayıt akışında kullanılır. Google Books arama hatasında Open Library geçişi uygulanır. API anahtarı sunucuda kalır ve kapak adresleri sağlayıcı alan adlarıyla sınırlandırılır. [Harici katalog kılavuzu](ADAPTER.md)
+Harici arama seçilen adaptöre, HTTP istemcisine ve sağlayıcıya gider. İki adaptör de dış JSON yanıtını BookImportData biçimine dönüştürür. Düzenlenebilir taslak, mevcut Factory Method kayıt akışında kullanılır. Arama hatasında diğer kaynak denenir. Üye ve yönetici Kitap Keşfet sayfasından arayabilir ve ayrıntıları görebilir. Yönetici taslağı düzenleyip kaydedebilir. API anahtarı sunucuda kalır ve kapak adresleri sağlayıcı alan adlarıyla sınırlandırılır. [Harici katalog kılavuzu](ADAPTER.md)
 
 ### İade, Strategy ve Observer
 

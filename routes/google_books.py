@@ -1,13 +1,13 @@
-"""Yöneticiye özel harici katalog araması ve düzenlenebilir içe aktarma."""
-from flask import Blueprint, current_app, render_template, request
+"""Harici katalog keşfi ve yöneticiye özel içe aktarma."""
+from flask import Blueprint, current_app, g, render_template, request
 from patterns.adapter import GoogleBooksAdapter, GoogleBooksAPI, BookProviderError, search_fields
 from patterns.open_library_adapter import OpenLibraryAdapter
-from security import role_required
+from security import login_required, role_required
 from services.book_service import categories
 from services.catalog_cache import CatalogCache
 from services.open_library_api import OpenLibraryAPI
 
-bp = Blueprint('google_books', __name__, url_prefix='/kitaplar/google')
+bp = Blueprint('google_books', __name__)
 SOURCES = {'google': 'Google Books', 'open_library': 'Open Library'}
 MAX_PAGE = 100
 
@@ -33,13 +33,24 @@ def search_provider(source, values, page):
 
 
 def search_context(values, source='google', **kwargs):
+    discovery = request.endpoint in ('google_books.discover', 'google_books.detail')
     return render_template('google_books.html', values=values, source=source,
-                           sources=SOURCES, **kwargs)
+                           sources=SOURCES, discovery=discovery, **kwargs)
 
 
-@bp.route('', methods=['GET','POST'])
+@bp.route('/kitaplar/google', methods=['GET', 'POST'])
 @role_required('admin')
 def search():
+    return catalog_search()
+
+
+@bp.route('/kitap-kesfet', methods=['GET', 'POST'])
+@login_required
+def discover():
+    return catalog_search()
+
+
+def catalog_search():
     values = {key:request.form.get(key,'').strip() for key in ('title','author','isbn')}
     if request.method == 'GET':
         return search_context(values)
@@ -61,21 +72,30 @@ def search():
     except BookProviderError as problem:
         error = str(problem)
         status = 502 if problem.kind == 'invalid_response' else 503
-        if source == 'open_library':
-            return search_context(values, source, error=error), status
+        alternative_source = 'google' if source == 'open_library' else 'open_library'
         try:
-            result = search_provider('open_library', values, 1)
+            result = search_provider(alternative_source, values, 1)
         except BookProviderError as alternative:
             return search_context(values, source, error=f'{error} {alternative}'), status
-        source, page = 'open_library', 1
-        notice = f'{error} Open Library sonuçları gösteriliyor.'
+        source, page = alternative_source, 1
+        notice = f'{error} {SOURCES[source]} sonuçları gösteriliyor.'
     return search_context(values, source, result=result, page=page,
                           has_next=result.has_next and page < MAX_PAGE, notice=notice)
 
 
-@bp.post('/aktar')
+@bp.post('/kitap-kesfet/ayrinti')
+@login_required
+def detail():
+    return catalog_book()
+
+
+@bp.post('/kitaplar/google/aktar')
 @role_required('admin')
 def preview():
+    return catalog_book(edit=True)
+
+
+def catalog_book(edit=False):
     source = request.form.get('source', 'google')
     if source not in SOURCES:
         return search_context({}, error='Geçersiz kitap kaynağı.'), 422
@@ -85,6 +105,9 @@ def preview():
     except BookProviderError as problem:
         status = 422 if problem.kind == 'invalid_id' else 404 if problem.kind == 'not_found' else 502
         return search_context({}, source, error=str(problem)), status
+    if not edit:
+        return render_template('catalog_detail.html', book=draft, source=source,
+                               source_label=SOURCES[source], can_import=g.user.role == 'admin')
     return render_template('book_form.html', data=draft.to_form(), book=None,
                            categories=categories(), error=None, import_draft=draft,
                            import_source=SOURCES[source])
