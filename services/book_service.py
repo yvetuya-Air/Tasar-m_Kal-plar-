@@ -127,14 +127,29 @@ def delete_book(book_id, user_id):
         db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)', (user_id,'book_deleted',f'Kitap #{book_id}: {book.title}'))
 
 
-def search_books(query='', page=1):
+def search_books(query='', page=1, filters=None):
     db = get_db()
     # LIKE jokerleri kullanıcı girdisinde normal karakter olarak aranır.
     pattern = escaped_like(query)
-    where = "tr_fold(title) LIKE tr_fold(?) ESCAPE '\\' OR tr_fold(author) LIKE tr_fold(?) ESCAPE '\\' OR isbn LIKE ? ESCAPE '\\'"
-    params = (pattern,pattern,pattern)
-    count = db.execute(f'SELECT COUNT(*) FROM books WHERE {where}', params).fetchone()[0]
+    where = ["(tr_fold(title) LIKE tr_fold(?) ESCAPE '\\' OR tr_fold(author) LIKE tr_fold(?) ESCAPE '\\' OR isbn LIKE ? ESCAPE '\\')"]
+    params = [pattern, pattern, pattern]
+    filters = filters or {}
+    for field in ('title', 'author', 'isbn', 'language'):
+        if filters.get(field):
+            where.append(f"tr_fold({field}) LIKE tr_fold(?) ESCAPE '\\'")
+            params.append(escaped_like(filters[field]))
+    for field in ('category_id', 'book_type', 'publication_year'):
+        if filters.get(field):
+            where.append(f'{field}=?')
+            params.append(filters[field])
+    availability = {'available': 'available_copies>0', 'unavailable': 'available_copies=0'}
+    if filters.get('stock') in availability:
+        where.append(availability[filters['stock']])
+    where = ' AND '.join(where)
+    order = {'title': 'tr_fold(title),id', 'popular': '(SELECT COUNT(*) FROM loans WHERE book_id=book_inventory.id) DESC,id DESC'}
+    order_by = order.get(filters.get('sort'), 'id DESC')
+    count = db.execute(f'SELECT COUNT(*) FROM book_inventory WHERE {where}', params).fetchone()[0]
     pages = max(1, (count + 19)//20)
     page = min(max(page,1), pages)
-    rows = db.execute(f'SELECT * FROM book_inventory WHERE {where} ORDER BY id DESC LIMIT 20 OFFSET ?', (*params,(page-1)*20)).fetchall()
+    rows = db.execute(f'SELECT * FROM book_inventory WHERE {where} ORDER BY {order_by} LIMIT 20 OFFSET ?', (*params,(page-1)*20)).fetchall()
     return [(Book.from_row(row), row['available_copies']) for row in rows], count, page, pages

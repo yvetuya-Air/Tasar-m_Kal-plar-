@@ -24,7 +24,7 @@ def db(app):
 def test_schema_and_integrity(db):
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert tables == {'users','members','categories','books','loans','reservations','notifications','activity_logs',
-                      'book_media','reading_progress','reading_bookmarks'}
+                      'book_media','reading_progress','reading_bookmarks','member_books'}
     assert db.execute('PRAGMA foreign_keys').fetchone()[0] == 1
     assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
     assert not db.execute('PRAGMA foreign_key_check').fetchall()

@@ -2,5 +2,6 @@
 
 ## V2.0 geliştirme
 
+- Aşama 15 — Üye rafı, favoriler, okuma listesi, profil, kategori yönetimi ve gelişmiş katalog filtreleri.
 - Aşama 14 — Dijital kütüphane, PDF okuyucu, sesli kitap, kişisel konum ve ayraçlar.
 - Aşama 13 — Sayfalı Google Books ve Open Library araması, kaynak geçişi ve içe aktarma.

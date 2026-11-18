@@ -91,7 +91,8 @@ def url_for_rule(rule):
 
 
 ADMIN_ONLY={'books.add','books.edit','books.delete','google_books.search','google_books.preview',
-            'loans.borrow','loans.return_book','members.index','members.add','members.edit','members.status','members.history','dashboard.admin'}
+            'loans.borrow','loans.return_book','members.index','members.add','members.edit','members.status','members.history','dashboard.admin','categories.index'}
+MEMBER_ONLY={'dashboard.account','member_portal.my_books','member_portal.shelf','member_portal.history','member_portal.profile'}
 
 
 def test_every_flask_route_permissions(app):
@@ -104,7 +105,7 @@ def test_every_flask_route_permissions(app):
         if 'GET' in rule.methods:
             expected_anon=200 if rule.endpoint in ('index','auth.login') else 302
             assert anonymous.get(path).status_code==expected_anon,rule.endpoint
-            expected_admin=302 if rule.endpoint=='auth.login' else 403 if rule.endpoint=='dashboard.account' else 200
+            expected_admin=302 if rule.endpoint=='auth.login' else 403 if rule.endpoint in MEMBER_ONLY else 200
             if rule.endpoint in ('digital.reader', 'digital.page_image', 'digital.audio'):
                 expected_admin = 404
             assert admin.get(path).status_code==expected_admin,rule.endpoint

@@ -40,6 +40,10 @@ def create_app(test_config=None):
     from routes.digital import bp as digital_bp
     from services.digital_service import MEDIA_LIMIT
     app.register_blueprint(digital_bp)
+    from routes.member_portal import bp as member_portal_bp
+    from routes.categories import bp as categories_bp
+    app.register_blueprint(member_portal_bp)
+    app.register_blueprint(categories_bp)
 
     @app.before_request
     def digital_upload_limit():

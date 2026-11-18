@@ -16,8 +16,14 @@ def index():
     if len(query) > 200:
         abort(400)
     page = requested_page(request.args.get('page',1))
-    books, count, page, pages = book_service.search_books(query, page)
-    return render_template('books.html', books=books, count=count, query=query, page=page, pages=pages)
+    filters = {key: request.args.get(key, '').strip() for key in
+               ('title', 'author', 'isbn', 'language', 'category_id', 'publication_year', 'book_type', 'stock', 'sort', 'view')}
+    if any(len(value) > 200 for value in filters.values()):
+        abort(400)
+    books, count, page, pages = book_service.search_books(query, page, filters)
+    pagination = {'q': query, **{key: value for key, value in filters.items() if value}}
+    return render_template('books.html', books=books, count=count, query=query, page=page,
+                           pages=pages, filters=filters, categories=book_service.categories(), pagination=pagination)
 
 
 def book_form(book_id=None):

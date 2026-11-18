@@ -21,9 +21,18 @@
     <span class="nav-caption">ÇALIŞMA ALANI</span>
     <nav class="sidebar-nav" aria-label="Ana menü">
       {% set links=[('dashboard.panel','home','Genel Bakış','dashboard'),('books.index','book','Kitaplar','books'),('google_books.discover','search','Kitap Keşfet','google_books'),('digital.index','book','Dijital Kütüphane','digital')] %}
-      {% if g.user.role == 'admin' %}{% set links=links+[('members.index','users','Üyeler','members')] %}{% endif %}
-      {% set links=links+[('loans.index','loans','Ödünç İşlemleri','loans'),('reservations.index','calendar','Rezervasyonlar','reservations'),('notifications.index','bell','Bildirimler','notifications')] %}
-      {% for endpoint,symbol,label,prefix in links %}{% set selected=request.endpoint == endpoint if prefix == 'dashboard' else request.blueprint == prefix %}<a href="{{ url_for(endpoint) }}" class="nav-item {{ 'active' if selected else '' }}" {% if selected %}aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span>{% if prefix == 'notifications' %}<span class="notification-count" aria-label="{{ unread_notifications }} okunmamış bildirim">{{ unread_notifications }}</span>{% endif %}</a>{% endfor %}
+      {% if g.user.role == 'admin' %}
+        {% set links=links+[('members.index','users','Üyeler','members'),('categories.index','book','Kategoriler','categories')] %}
+      {% else %}
+        {% set links=links+[('member_portal.my_books','book','Kitaplarım',''),('member_portal.shelf','book','Favorilerim',''),('member_portal.shelf','book','Okuma Listem',''),('member_portal.history','book','Okuma Geçmişim',''),('member_portal.profile','users','Profilim','')] %}
+      {% endif %}
+      {% set is_admin = g.user.role == 'admin' %}
+      {% set links=links+[('loans.index','loans','Ödünç İşlemleri' if is_admin else 'Ödünç İşlemlerim','loans'),('reservations.index','calendar','Rezervasyonlar' if is_admin else 'Rezervasyonlarım','reservations'),('member_portal.penalties','loans','Cezalar' if is_admin else 'Cezalarım',''),('notifications.index','bell','Bildirimler' if is_admin else 'Bildirimlerim','notifications')] %}
+      {% for endpoint,symbol,label,prefix in links %}
+        {% set href=url_for(endpoint, name='favorilerim' if label=='Favorilerim' else 'okuma-listem') if endpoint=='member_portal.shelf' else url_for(endpoint) %}
+        {% set selected=request.path == href if not prefix or prefix == 'dashboard' else request.blueprint == prefix %}
+        <a href="{{ href }}" class="nav-item {{ 'active' if selected else '' }}" {% if selected %}aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span>{% if prefix == 'notifications' %}<span class="notification-count" aria-label="{{ unread_notifications }} okunmamış bildirim">{{ unread_notifications }}</span>{% endif %}</a>
+      {% endfor %}
     </nav>
     <span class="nav-caption">KEŞFET VE YÖNET</span>
     <nav class="sidebar-nav" aria-label="Diğer sayfalar"><a class="nav-item {{ 'active' if request.blueprint == 'design_patterns' else '' }}" href="{{ url_for('design_patterns.index') }}">{{ icon('pattern') }}<span>Tasarım Kalıpları</span></a><a class="nav-item {{ 'active' if request.blueprint == 'settings' else '' }}" href="{{ url_for('settings.index') }}">{{ icon('settings') }}<span>Ayarlar</span></a></nav>

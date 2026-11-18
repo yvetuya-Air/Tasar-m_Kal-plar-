@@ -49,6 +49,13 @@ CREATE TABLE IF NOT EXISTS reading_bookmarks (
  page INTEGER NOT NULL CHECK(page>=1),
  PRIMARY KEY(user_id,book_id,page)
 );
+CREATE TABLE IF NOT EXISTS member_books (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+ list_type TEXT NOT NULL CHECK(list_type IN ('favorite','reading')),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(user_id,book_id,list_type)
+);
 CREATE TABLE IF NOT EXISTS loans (
  id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE RESTRICT,
  member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE RESTRICT,
