@@ -39,3 +39,7 @@ input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea 
 .digital-reader progress { max-width:100%; accent-color:var(--accent); }
 .donut-audio { stroke:#d3a658; }
 .legend-dot.audio { background:#d3a658; }
+.member-card { display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px; max-width:720px; }
+.member-card img { border-radius:8px; }
+#qr-camera { display:block; max-width:min(100%, 420px); }
+@media print { .sidebar,.topbar,.page-footer,.no-print { display:none!important; } .app-workspace { margin:0; } .panel { box-shadow:none; } }

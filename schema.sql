@@ -56,6 +56,14 @@ CREATE TABLE IF NOT EXISTS member_books (
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(user_id,book_id,list_type)
 );
+CREATE TABLE IF NOT EXISTS member_cards (
+ member_id INTEGER PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+ token TEXT NOT NULL UNIQUE CHECK(length(token)=48)
+);
+INSERT OR IGNORE INTO member_cards(member_id,token) SELECT id,lower(hex(randomblob(24))) FROM members;
+CREATE TRIGGER IF NOT EXISTS create_member_card AFTER INSERT ON members BEGIN
+ INSERT INTO member_cards(member_id,token) VALUES(NEW.id,lower(hex(randomblob(24))));
+END;
 CREATE TABLE IF NOT EXISTS loans (
  id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE RESTRICT,
  member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE RESTRICT,

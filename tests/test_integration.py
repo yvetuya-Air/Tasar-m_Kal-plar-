@@ -90,9 +90,10 @@ def url_for_rule(rule):
     return result
 
 
-ADMIN_ONLY={'books.add','books.edit','books.delete','google_books.search','google_books.preview',
+ADMIN_ONLY={'books.add','books.edit','books.delete','google_books.search','google_books.preview','member_cards.scan',
             'loans.borrow','loans.return_book','members.index','members.add','members.edit','members.status','members.history','dashboard.admin','categories.index'}
-MEMBER_ONLY={'dashboard.account','member_portal.my_books','member_portal.shelf','member_portal.history','member_portal.profile'}
+MEMBER_ONLY={'dashboard.account','member_portal.my_books','member_portal.shelf','member_portal.history','member_portal.profile',
+             'member_cards.card','member_cards.qr','member_cards.download'}
 
 
 def test_every_flask_route_permissions(app):
@@ -111,6 +112,8 @@ def test_every_flask_route_permissions(app):
             assert admin.get(path).status_code==expected_admin,rule.endpoint
             expected_member=302 if rule.endpoint=='auth.login' else 403 if rule.endpoint in ADMIN_ONLY else 200
             if rule.endpoint in ('digital.reader', 'digital.page_image', 'digital.audio'):
+                expected_member = 404
+            if rule.endpoint == 'member_cards.download':
                 expected_member = 404
             assert member.get(path).status_code==expected_member,rule.endpoint
         if 'POST' in rule.methods:

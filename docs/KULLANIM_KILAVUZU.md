@@ -1,5 +1,13 @@
 # Kullanım Kılavuzu
 
+## Üye kartı ve üye tanıma
+
+Üye **Üye Kartım** ekranından QR kodunu gösterir, PDF/PNG indirir veya kartı yazdırır. Yönetici **Üye Tanıma** ekranında kamera izni vererek QR kodunu tarar. Kamera açılamazsa üye numarası girilebilir. Bulunan kayıttan ödünç formuna üye seçili olarak geçilir ve etkin ödünçler için iade bağlantıları görünür. QR kod yalnız rastgele kart kimliğini içerir.
+
+## Üye rafı
+
+Katalogdaki **Favoriye ekle** ve **Okuma listesine ekle** işlemleri kişisel rafınıza yazar. **Kitaplarım** kaydedilen kitapların kategorilerine göre öneriler sunar. **Okuma Geçmişim** kişisel dijital ilerlemeyi gösterir. **Profilim** ad ve e-posta değişikliklerini, **Ayarlar** parola değişikliğini sağlar.
+
 ## Dijital Kütüphane
 
 Yönetici, **Kitaplar → Kitap ekle** ekranında Elektronik Kitap için PDF, Sesli Kitap için MP3 veya PCM WAV yükleyebilir. Sınır 32 MB’dır. Yalnızca dağıtım hakkı kütüphaneye ait dosyalar yüklenebilir ve formda hak onayı gerekir.

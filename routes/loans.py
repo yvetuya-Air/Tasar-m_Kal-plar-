@@ -24,7 +24,8 @@ def index():
 @bp.route('/ver',methods=['GET','POST'])
 @role_required('admin')
 def borrow():
-    data = request.form if request.method=='POST' else {'due_on':(loan_service.today()+timedelta(days=14)).isoformat()}
+    data = request.form if request.method=='POST' else {'due_on':(loan_service.today()+timedelta(days=14)).isoformat(),
+                                                        'member_id': request.args.get('member_id', '')}
     error = None
     if request.method=='POST':
         try:
