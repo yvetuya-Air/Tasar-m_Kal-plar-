@@ -1,0 +1,83 @@
+"""Flask uygulamasının giriş noktası ve uygulama fabrikası."""
+
+from flask import Flask, render_template, g
+import sqlite3
+
+from config import Config
+
+
+def create_app(test_config=None):
+    app = Flask(__name__, instance_relative_config=True)
+    from security import RecordIDConverter
+    app.url_map.converters['int'] = RecordIDConverter
+    app.config.from_object(Config)
+    if test_config is not None:
+        app.config.update(test_config)
+
+    from database import init_app
+    init_app(app)
+    from routes.auth import bp as auth_bp
+    from routes.dashboard import bp as dashboard_bp
+    from security import csrf_token, protect_csrf
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(dashboard_bp)
+    from routes.books import bp as books_bp
+    app.register_blueprint(books_bp)
+    from routes.google_books import bp as google_books_bp
+    app.register_blueprint(google_books_bp)
+    from routes.loans import bp as loans_bp
+    app.register_blueprint(loans_bp)
+    from routes.reservations import bp as reservations_bp
+    from routes.notifications import bp as notifications_bp
+    app.register_blueprint(reservations_bp)
+    app.register_blueprint(notifications_bp)
+    from routes.members import bp as members_bp
+    from routes.settings import bp as settings_bp
+    app.register_blueprint(members_bp)
+    app.register_blueprint(settings_bp)
+    from routes.design_patterns import bp as design_patterns_bp
+    app.register_blueprint(design_patterns_bp)
+    app.before_request(protect_csrf)
+    app.jinja_env.globals['csrf_token'] = csrf_token
+
+    @app.context_processor
+    def notification_badge():
+        from services.notification_service import unread_count
+        return {'unread_notifications':unread_count(g.user.id) if getattr(g,'user',None) and not getattr(g,'database_unavailable',False) else 0}
+
+    @app.errorhandler(400)
+    @app.errorhandler(403)
+    @app.errorhandler(404)
+    @app.errorhandler(405)
+    @app.errorhandler(413)
+    @app.errorhandler(500)
+    def error_page(error):
+        return render_template('error.html', code=error.code), error.code
+
+    @app.errorhandler(sqlite3.DatabaseError)
+    def database_error(error):
+        # Hata sayfası tekrar sorgu çalıştırıp aynı veritabanı hatasına düşmez.
+        g.database_unavailable = True
+        g.user = None
+        app.logger.warning('Veritabanı işlemi tamamlanamadı: %s',type(error).__name__)
+        return render_template('error.html',code=503),503
+
+    @app.after_request
+    def security_headers(response):
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['Referrer-Policy'] = 'same-origin'
+        response.headers['Content-Security-Policy'] = "default-src 'self'; style-src 'self'; img-src 'self' https://books.google.com https://books.googleusercontent.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+        if response.mimetype == 'text/html':
+            response.headers['Cache-Control'] = 'no-store'
+        return response
+
+    @app.get('/')
+    def index():
+        return render_template('dashboard.html')
+
+    return app
+
+
+if __name__ == '__main__':
+    create_app().run(host='127.0.0.1', port=5000)

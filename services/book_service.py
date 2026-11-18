@@ -1,0 +1,113 @@
+"""Kitap doğrulama, Factory Method ile üretim ve SQLite işlemleri."""
+import sqlite3
+from database import get_db
+from models.book import Book
+from models.isbn import valid_isbn, normalize_isbn, isbn_variants
+from patterns.factory_method import CREATORS
+from services.notification_service import NotificationService
+from services.validation import record_id, escaped_like
+
+
+class BookValidationError(ValueError):
+    pass
+
+
+def categories():
+    return get_db().execute('SELECT * FROM categories ORDER BY name').fetchall()
+
+
+def get_book(book_id):
+    row = get_db().execute('SELECT * FROM books WHERE id=?', (book_id,)).fetchone()
+    return Book.from_row(row) if row else None
+
+
+def prepare_book(form, existing=None):
+    data = {key: str(form.get(key, '')).strip() for key in ('title','author','isbn','category_id','book_type','total_copies','shelf_location','file_url')}
+    if not 1 <= len(data['title']) <= 200 or not 1 <= len(data['author']) <= 160:
+        raise BookValidationError('Kitap adı (1–200 karakter) ve yazar (1–160 karakter) zorunludur.')
+    isbn = normalize_isbn(data['isbn'])
+    if isbn and not valid_isbn(isbn):
+        raise BookValidationError('ISBN, kontrol basamağı doğru olan 10 veya 13 karakter içermelidir.')
+    try:
+        copies = int(data['total_copies'])
+        category_id = record_id(data['category_id'],'Kategori') if data['category_id'] else None
+    except ValueError as error:
+        raise BookValidationError('Adet ve kategori geçerli tamsayı olmalıdır.') from error
+    if not 1 <= copies <= 10000:
+        raise BookValidationError('Adet veya lisans sayısı 1 ile 10000 arasında olmalıdır.')
+    if category_id is not None and not get_db().execute('SELECT 1 FROM categories WHERE id=?', (category_id,)).fetchone():
+        raise BookValidationError('Seçilen kategori bulunamadı.')
+    creator_class = CREATORS.get(data['book_type'])
+    if creator_class is None:
+        raise BookValidationError('Geçerli bir kitap türü seçin.')
+    try:
+        return creator_class().prepare_book(
+            id=existing.id if existing else None, title=data['title'], author=data['author'],
+            isbn=isbn or None, category_id=category_id, total_copies=copies,
+            shelf_location=data['shelf_location'] or None, file_url=data['file_url'] or None,
+            created_at=existing.created_at if existing else '')
+    except ValueError as error:
+        raise BookValidationError(str(error)) from error
+
+
+def has_history(db, book_id):
+    return db.execute('SELECT 1 FROM loans WHERE book_id=? UNION ALL SELECT 1 FROM reservations WHERE book_id=? LIMIT 1', (book_id,book_id)).fetchone() is not None
+
+
+def save_book(form, user_id, book_id=None):
+    db = get_db()
+    try:
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            existing = get_book(book_id) if book_id is not None else None
+            if book_id is not None and existing is None:
+                raise LookupError('Kitap bulunamadı.')
+            book = prepare_book(form, existing)
+            variants = isbn_variants(book.isbn)
+            if variants:
+                placeholders = ','.join('?' for _ in variants)
+                duplicate = db.execute(f'SELECT id FROM books WHERE isbn IN ({placeholders}) AND id != ?', (*variants, book_id or -1)).fetchone()
+                if duplicate:
+                    raise BookValidationError('Bu ISBN zaten kayıtlı. Aynı ISBN-10/ISBN-13 baskısı tekrar eklenemez.')
+            if existing and existing.book_type != book.book_type and has_history(db, existing.id):
+                raise BookValidationError('Ödünç veya rezervasyon geçmişi olan kitabın türü değiştirilemez.')
+            values = (book.title,book.author,book.isbn,book.category_id,book.book_type,book.total_copies,book.shelf_location,book.file_url)
+            if existing:
+                db.execute('UPDATE books SET title=?,author=?,isbn=?,category_id=?,book_type=?,total_copies=?,shelf_location=?,file_url=? WHERE id=?', (*values,book_id))
+                action = 'book_updated'
+            else:
+                book_id = db.execute('INSERT INTO books(title,author,isbn,category_id,book_type,total_copies,shelf_location,file_url) VALUES(?,?,?,?,?,?,?,?)', values).lastrowid
+                action = 'book_created'
+            db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)', (user_id,action,f'Kitap #{book_id}: {book.title}'))
+            if existing:
+                NotificationService(db).publish_availability(book_id)
+    except sqlite3.IntegrityError as error:
+        message = 'Bu ISBN zaten kayıtlı.' if 'books.isbn' in str(error) else 'Kitap kaydedilemedi. Adet aktif ödünç sayısından az olamaz; ilişkili kayıtları kontrol edin.'
+        raise BookValidationError(message) from error
+    return get_book(book_id)
+
+
+def delete_book(book_id, user_id):
+    db = get_db()
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        book = get_book(book_id)
+        if book is None:
+            raise LookupError('Kitap bulunamadı.')
+        if has_history(db, book_id):
+            raise BookValidationError('Ödünç veya rezervasyon geçmişi olan kitap silinemez.')
+        db.execute('DELETE FROM books WHERE id=?', (book_id,))
+        db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)', (user_id,'book_deleted',f'Kitap #{book_id}: {book.title}'))
+
+
+def search_books(query='', page=1):
+    db = get_db()
+    # LIKE jokerleri kullanıcı girdisinde normal karakter olarak aranır.
+    pattern = escaped_like(query)
+    where = "tr_fold(title) LIKE tr_fold(?) ESCAPE '\\' OR tr_fold(author) LIKE tr_fold(?) ESCAPE '\\' OR isbn LIKE ? ESCAPE '\\'"
+    params = (pattern,pattern,pattern)
+    count = db.execute(f'SELECT COUNT(*) FROM books WHERE {where}', params).fetchone()[0]
+    pages = max(1, (count + 19)//20)
+    page = min(max(page,1), pages)
+    rows = db.execute(f'SELECT * FROM book_inventory WHERE {where} ORDER BY id DESC LIMIT 20 OFFSET ?', (*params,(page-1)*20)).fetchall()
+    return [(Book.from_row(row), row['available_copies']) for row in rows], count, page, pages

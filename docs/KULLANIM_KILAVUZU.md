@@ -1,0 +1,113 @@
+# Kullanım Kılavuzu
+
+**Ders:** EBLG443 — Tasarım Kalıpları
+
+**Proje:** Kütüphane Yönetim Sistemi · Aşama 11
+
+## 1. Sisteme giriş ve gezinme
+
+Önce [kurulum adımlarını](KURULUM.md) tamamlayın. Sunucu çalışırken http://127.0.0.1:5000/giris adresini açın. Kullanıcı adı ve parolanızı girip **Giriş yap** düğmesini kullanın. Hatalı ya da pasif hesap için genel Türkçe hata gösterilir. Deneme hesapları yalnız yerel gösterim içindir; [kurulumdaki hesap tablosuna](KURULUM.md) bakın.
+
+![Gerçek giriş sayfası](screenshots/giris.png)
+
+Başarılı giriş `/panel` sayfasına yönlendirir. Sol menüden sayfa seçilir; dar ekranda menü düğmesi kullanılır. Üstte profil, tema düğmesi ve kişisel okunmamış bildirim sayısı bulunur. **Çıkış yap**, aynı hesabın bütün mevcut oturumlarını kapatır. Oturum 30 dakika sonra sona erer; süre her istekle otomatik uzamaz.
+
+| İşlem | Yönetici | Üye |
+| --- | --- | --- |
+| Panel, katalog, simülatör, eğitim ve ayarlar | Erişir | Erişir |
+| Kitap ekle/düzenle/sil, Google araması/aktarımı | Erişir | Erişemez |
+| Üye dizini, hesap oluşturma, pasifleştirme, üye geçmişi | Erişir | Erişemez |
+| Ödünç verme ve iade kaydı | İşlemi yapar | Kendi kayıtlarını izler |
+| Rezervasyon | Uygun üye adına oluşturur/iptal eder | Kendi adına oluşturur/iptal eder |
+| Bildirimler | Yalnız bağlı kendi üye kaydı varsa kendi bildirimleri | Yalnız kendi bildirimleri |
+
+Yönetici olmak başka üyelerin özel bildirimlerini okuma yetkisi vermez. Menüde düğmenin gizlenmesi tek koruma değildir; sunucu yetkiyi ayrıca denetler.
+
+## 2. Panel ve görünüm tercihleri
+
+**Genel Bakış**, SQLite'taki güncel verileri gösterir. Yönetici tüm sistem sayılarını; üye kendi dolaşım/bildirim sayılarını görür. Koleksiyon tür dağılımı genel katalogdur. **Toplam kitap**, farklı kitap kaydı sayısı; **Mevcut kitap**, en az bir kopyası/lisansı bulunan kayıt sayısıdır. Gösterim verisi varsa uyarı görünür. Grafikler son altı ayı, gecikenler bölümü en erken teslimli beş kaydı gösterir.
+
+**Ayarlar** üzerinden açık, koyu veya sistem teması ile rahat/kompakt tablo yoğunluğu seçilir. Tercihler yalnız bu tarayıcıda tutulur. Bu ekran parola veya API anahtarı değiştirmez; yöneticide yalnız anahtarın tanımlı olup olmadığı görünür.
+
+## 3. Kitap ekleme, düzenleme, arama ve silme
+
+1. Yönetici olarak **Kitaplar → Kitap ekle** yolunu açın.
+2. **Fiziksel Kitap** veya **Elektronik Kitap** seçin.
+3. Başlık (1–200 karakter), yazar (1–160 karakter), adet/lisans (1–10000) girin. Kategori ve ISBN isteğe bağlıdır.
+4. Fiziksel kitapta raf konumu (en fazla 80 karakter), elektronik kitapta geçerli HTTP/HTTPS dosya adresi zorunludur. Karşı türe ait alanı boş bırakın. JavaScript kapalıysa iki alan görünebilir; yine yalnız ilgili olanı doldurun.
+5. **Kitabı ekle** ile kaydedin. Factory Method seçilen ürünü üretir ve doğrular.
+
+ISBN varsa doğru kontrol basamaklı ISBN-10/13 olmalıdır; tireler normalize edilir. Eşdeğer ISBN-10/13 ile tekrar kayıt reddedilir. Google kapak görseli ve dış kaynak kimliği kalıcı kitap alanı olarak tutulmaz. E-kitap adresi sunucuda dosya yükleme/indirme başlatmaz.
+
+Katalog araması başlık, yazar veya ISBN üzerinde yapılır. Türkçe I/İ eşlemesi uygulanır; `%` ve `_` kullanıcı girdisinde gerçek karakter olarak aranır. Sonuçlar 20'şer sayfalanır. **Düzenle**, aynı kurallarla günceller. Toplam adet aktif ödünç sayısının altına indirilemez. Ödünç/rezervasyon geçmişi olan kitabın türü değiştirilemez.
+
+**Sil** önce onay sayfasını açar; POST onayı kaydı siler. Geçmişli kitap silinemez, açıklama gösterilir. İşlem geçmişini korumak için doğrudan veritabanından silme yapılmamalıdır.
+
+## 4. Google Books entegrasyonu
+
+1. Yönetici olarak **Kitaplar → Google Books ile Kitap Ekle** düğmesine basın.
+2. Başlık, yazar veya ISBN alanlarından en az birini doldurun. Birden fazla alan birlikte aranır.
+3. **Google Books'ta ara** seçin. En fazla 12 sonuç; varsa kapak, başlık, yazar ve ISBN görüntülenir.
+4. **Seç ve düzenle** ile kaydı önizleme formuna aktarın. Bu adım henüz SQLite'a yazmaz.
+5. Eksik alan uyarılarını giderin; tür, adet/lisans, raf veya dosya adresini belirleyip **Kitabı ekle** ile kaydedin.
+
+Arama alanları Google'a gönderilir. Bağlantı, kota veya geçersiz yanıt Türkçe hata üretir; hata durumunda kitap eklenmez. Son gerçek deneme kota nedeniyle engellenmiştir. Kendi anahtarınızı yalnız yerel `.env` içinde tanımlayıp sunucuyu yeniden başlatın; arayüze veya Git'e yazmayın. Servis kullanılamıyorsa yerel kitap formu çalışmaya devam eder.
+
+## 5. Üye yönetimi
+
+Yönetici **Üyeler → Üye ekle** ile ad soyad, benzersiz e-posta ve tür seçer: **Öğrenci**, **Öğretmen**, **Normal Üye**. Üye türü ceza tarifesini belirler. E-posta için biçim kontrolü vardır; e-posta doğrulama mesajı gönderilmez.
+
+İsteğe bağlı hesap alanlarında 3–80 karakterlik kullanıcı adı ve 8–256 karakterlik parola girilirse bağlı **Üye** hesabı aynı transaction içinde oluşturulur. Yalnız bir alanı doldurmak yeterli değildir. Bu formdan Yönetici rolü verilemez. Giriş hesabı olmadan üye kaydı oluşturulabilir; yönetici bu kişiye ödünç verebilir.
+
+**Düzenle** ad, e-posta ve türü değiştirir. Hesabı olmayan mevcut üyeye hesap bağlanabilir; zaten bağlı hesabın kullanıcı adı/parolası bu formdan değiştirilemez. **Pasifleştir** onayı yeni ödünç/rezervasyonu engeller ve bağlı oturumları iptal eder. Geçmiş silinmez; mevcut ödünç geri alınabilir. **Etkinleştir** sonrasında yeniden giriş gerekir. **Geçmiş** ekranı son 50 ödüncü ve kaydedilmiş kesin cezaları gösterir.
+
+## 6. Ödünç alma
+
+Ödünç kaydını Yönetici yapar. **Ödünç İşlemleri → Ödünç ver** üzerinden kullanılabilir kitap ve aktif üye seçin, son teslim tarihini belirleyin. Varsayılan tarih 14 gün sonrasıdır; ödünç gününden önce olamaz. Ödünç tarihi sunucunun Türkiye takvim günüdür.
+
+Stok, aynı kitap için aktif ödünç tekrarı, hesap aktifliği ve rezervasyon kuyruğu sunucuda denetlenir. Kuyruk varsa ilk uygun üye önceliklidir; başka üye için kayıt reddedilir. Başarılı kayıtta ilgili bekleyen rezervasyon fulfilled olur. Kitap mevcut değilse ödünç yerine rezervasyon kullanılır.
+
+Üye **Ödünç İşlemleri** sayfasında yalnız kendi aktif kayıtlarını veya iade geçmişini izler; doğrudan ödünç verme/iade POST işlemi yapamaz.
+
+## 7. Kitap iadesi ve gecikme cezası
+
+Yönetici aktif ödünçte **İade al** seçer, önizlenen gecikme ve tutarı kontrol edip formu onaylar. İade tarihi kullanıcıdan alınmaz; sunucunun işlem günüdür. İade, stok görünümü, ceza, işlem günlüğü ve varsa bildirimler birlikte kesinleşir. Hata olursa işlem bütünüyle geri alınır. Aynı kayıt ikinci kez iade edilemez.
+
+| Üye türü | Günlük ceza |
+| --- | --- |
+| Öğrenci | 2,00 TL |
+| Öğretmen | 1,00 TL |
+| Normal Üye | 5,00 TL |
+
+Son teslim günü veya önceki iadede ceza sıfırdır. Aktif kayıtta **Bugünkü tahmin**, iade kaydında **Kesin tutar** gösterilir. İade anındaki güncel üye türü kullanılır; sonradan tür değişikliği kesin tutarı değiştirmez. Sistem cezayı kaydeder; tahsilat yapmaz.
+
+**Ceza simülatörü**, üye türü, son teslim ve örnek iade tarihiyle aynı Strategy hesaplayıcısını çalıştırır; gerçek ödüncü değiştirmez. Geç iade gösterimi için gerçek kaydın tarihini değiştirmek yerine simülatörü veya yalıtılmış testleri kullanın.
+
+## 8. Rezervasyon
+
+Mevcut adedi sıfır olan kitapta **Rezerve et** veya **Rezervasyonlar → Rezervasyon oluştur** kullanılır. Üye kendi adına, Yönetici uygun üye adına oluşturur. Mevcut kitap rezerve edilemez. Aynı kitap için aktif ödüncü olan kişi veya active/notified rezervasyonu olan kişi ikinci aktif kayıt oluşturamaz.
+
+Sıra oluşturulma zamanı, eşitlikte kayıt kimliği ile belirlenir. **Bekliyor** active, **Bildirim gönderildi** notified durumudur. Pasif üyeler/hesaplar uygun sıra hesabına alınmaz. **İptal et** onayından sonra kayıt geçmişe taşınır; tamamlanmış/iptal edilmiş kayıt yeniden iptal edilemez. Üye başkasının kaydını göremez veya iptal edemez.
+
+## 9. Bildirimler
+
+İade veya stok artışıyla kitap kullanılabilir hale geldiğinde Observer uygun rezervasyon sahiplerine uygulama içi mesaj kaydeder. Aynı rezervasyon için tekrar mesaj üretilmez. Menüde okunmamış sayısı görünür. **Bildirimler → Okundu işaretle** yalnız oturum sahibinin mesajını günceller.
+
+Bildirim kitabı kişiye ayırmaz ve bütün bilgilendirilenlere aynı anda ödünç garanti etmez. Stok ve kronolojik sıra ödünç kaydı sırasında yeniden değerlendirilir. E-posta/SMS gelmesi beklenmemelidir.
+
+## 10. Tasarım kalıpları ekranı
+
+**Tasarım Kalıpları** sayfasında her kalıbın tanımı, problemi, çözümü, kullanım yeri, avantaj/dezavantajı, UML'si ve kaynak dosyadan okunan kodu bulunur. **Gösterimi çalıştır** veri yazmayan eğitim örneğidir:
+
+- Factory Method katalogdaki bir türden geçici ürün üretir; yeni kitap kaydetmez.
+- Adapter katalog kaydından türetilen JSON'u dönüştürür; canlı Google çağrısı değildir.
+- Strategy aynı hesaplayıcıda üç algoritmayı değiştirir.
+- Observer geçici gözlemcileri ekler/çıkarır; gerçek üyeye bildirim yazmaz.
+
+Gerçek işlev için katalog, Google Books, ödünç/iade ve rezervasyon sayfaları kullanılmalıdır. Ayrıntılar [akademik kalıp incelemesindedir](TASARIM_KALIPLARI.md).
+
+## 11. Hata ve güvenli kullanım
+
+Formda Türkçe hata varsa alanları düzeltin. Eski CSRF jetonunda sayfayı yenileyip gerekirse tekrar giriş yapın. Rol/sahiplik reddini URL değiştirerek aşmaya çalışmayın. Veri kaybı riskine karşı SQLite yedeği alın; `.env`, gerçek veritabanı veya özel parolaları yayınlamayın. Bağlantı reddi/404/kurulum sorunları için [sorun giderme tablosuna](KURULUM.md) bakın.
+
+[Ana sayfa](../README.md) · [Mimari](MIMARI.md) · [Gerçek test raporu](TEST.md)

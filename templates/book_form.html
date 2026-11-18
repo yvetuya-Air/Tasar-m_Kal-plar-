@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Kitabı düzenle' if book else 'Kitap ekle' }} · Kütüphane{% endblock %}
+{% block content %}
+<a href="{{ url_for('books.index') }}">← Kitaplara dön</a>
+<section class="panel book-editor"><span class="badge">KOLEKSİYON YÖNETİMİ</span><h1>{{ 'Kitabı düzenle' if book else 'Yeni kitap ekle' }}</h1><p>Kitap türünü seçin ve koleksiyon bilgilerini doldurun.</p>
+{% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+{% if import_draft %}<div class="notice" role="status"><strong>Google Books bilgileri forma aktarıldı.</strong> Henüz kaydedilmedi. Bilgileri kontrol edin; kitap türünü, adet/lisans sayısını ve raf veya dosya adresini belirleyin.{% for warning in import_draft.warnings %}<p>{{ warning }}</p>{% endfor %}</div>{% endif %}
+<form method="post" action="{{ url_for('books.edit', book_id=book.id) if book else url_for('books.add') }}" class="book-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field full"><label for="book_type">Kitap türü</label><select id="book_type" name="book_type" required><option value="physical" {% if data.get('book_type') == 'physical' %}selected{% endif %}>Fiziksel Kitap</option><option value="ebook" {% if data.get('book_type') == 'ebook' %}selected{% endif %}>Elektronik Kitap</option></select></div>
+  <div class="field full"><label for="title">Kitap adı</label><input id="title" name="title" value="{{ data.get('title') or '' }}" maxlength="200" required></div>
+  <div class="field"><label for="author">Yazar</label><input id="author" name="author" value="{{ data.get('author') or '' }}" maxlength="160" required></div>
+  <div class="field"><label for="isbn">ISBN <span>(isteğe bağlı)</span></label><input id="isbn" name="isbn" value="{{ data.get('isbn') or '' }}" maxlength="24" aria-describedby="isbn-help"><small id="isbn-help">Geçerli 10 veya 13 karakter; tireler kaldırılır.</small></div>
+  <div class="field"><label for="category_id">Kategori</label><select id="category_id" name="category_id"><option value="">Kategorisiz</option>{% for category in categories %}<option value="{{ category.id }}" {% if data.get('category_id')|string == category.id|string %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="total_copies">Adet / Lisans sayısı</label><input id="total_copies" name="total_copies" type="number" value="{{ data.get('total_copies', 1) }}" min="1" max="10000" required><small>Elektronik kitap için eşzamanlı lisans sayısıdır.</small></div>
+  <div class="field full" id="physical-fields"><label for="shelf_location">Raf konumu</label><input id="shelf_location" name="shelf_location" value="{{ data.get('shelf_location') or '' }}" maxlength="80"><small>Fiziksel kitapta zorunludur.</small></div>
+  <div class="field full" id="ebook-fields"><label for="file_url">Dosya adresi</label><input id="file_url" name="file_url" type="url" value="{{ data.get('file_url') or '' }}" maxlength="2000" placeholder="https://…"><small>Elektronik kitapta HTTP/HTTPS adresi zorunludur. Adresteki dosya sunucu tarafından indirilmez.</small></div>
+  <noscript><p>Fiziksel kitapta dosya adresini; elektronik kitapta raf konumunu boş bırakın.</p></noscript>
+  <div class="form-actions full"><button class="button" type="submit">{{ 'Değişiklikleri kaydet' if book else 'Kitabı ekle' }}</button><a href="{{ url_for('books.index') }}">Vazgeç</a></div>
+</form></section>
+<script src="{{ url_for('static', filename='js/books.js') }}" defer></script>
+{% endblock %}
