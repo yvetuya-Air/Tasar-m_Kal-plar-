@@ -47,6 +47,12 @@ def init_db():
         columns={row['name'] for row in db.execute('PRAGMA table_info(users)')}
         if 'session_version' not in columns:
             db.execute("ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0 CHECK(typeof(session_version)='integer' AND session_version>=0)")
+        book_columns = {row['name'] for row in db.execute('PRAGMA table_info(books)')}
+        for name, sql_type in (('cover_url', 'TEXT'), ('description', 'TEXT'),
+                               ('publisher', 'TEXT'), ('publication_year', 'INTEGER'),
+                               ('language', 'TEXT')):
+            if name not in book_columns:
+                db.execute(f'ALTER TABLE books ADD COLUMN {name} {sql_type}')
 
 
 def init_app(app):

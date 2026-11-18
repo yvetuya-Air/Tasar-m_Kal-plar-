@@ -1,177 +1,39 @@
-# Adapter — Google Books entegrasyonu (Aşama 5)
+# Adapter — Harici katalog entegrasyonu
 
-## Amaç ve kapsam
+Yönetici, **Kitaplar → Harici Katalogdan Kitap Ekle** ekranında başlık, yazar ve ISBN ile arama yapar. Alanlar birlikte uygulanır. Google Books varsayılan kaynaktır. Open Library kaynak listesinden doğrudan seçilebilir. Her sayfada en fazla 12 kayıt gösterilir.
 
-Google Books araması dış kaynağın JSON biçimini kullanır. Uygulamamız ise `title`,
-`author`, `isbn`, `book_type`, adet ve tür ayrıntılarıyla çalışır. Adapter bu sınırda
-veriyi dönüştürür; mevcut `Book` sınıfı veya SQL şeması dış API biçimine uyarlanmaz.
-Altıncı aşama Strategy uygulamasına başlanmamıştır.
+Google Books araması kota, bağlantı veya yanıt hatasıyla kesilirse aynı sorgu Open Library’nin ilk sayfasında çalıştırılır. Arayüz hatayı ve sonuçların kaynağını gösterir. İki kaynak da erişilemiyorsa hata mesajı gösterilir. Başarılı boş arama, boş sonuç olarak gösterilir.
 
-## Kurulum
+## Kayıt akışı
 
-Yeni bağımlılık veya şema geçişi yoktur. Mevcut `requests` paketi kullanılır.
-Gerekirse proje kökündeki `.env` dosyasına kendi anahtarınızı yazın:
+**Seç ve düzenle** dış kaydı düzenlenebilir bir taslağa dönüştürür. Başlık, yazar, ISBN, kapak adresi, açıklama, yayınevi, yıl ve dil bilgileri mevcut olduklarında doldurulur. Open Library açıklaması eser kaydından alınır. Baskı bilgileri sağlayıcının döndürdüğü alanlara bağlıdır. Eksik zorunlu bilgileri, kitap türünü ve raf veya dosya adresini yönetici tamamlar. Kaydetme mevcut Factory Method yolundan geçer ve ISBN-10/ISBN-13 tekrar denetimini kullanır.
+
+Kapak URL’si katalogda saklanır ve tarayıcı tarafından yüklenir. İzinli alan adları Google Books ve Open Library kapak hizmetiyle sınırlıdır. Açıklama metin olarak saklanır ve HTML kaçışından geçirilir. Arama ve önizleme yönetici yetkisi ve CSRF denetimi gerektirir.
+
+## Sınıflar
+
+| Sınıf | Sorumluluk |
+| --- | --- |
+| BookDataProvider | Ortak sayfalı arama ve kayıt ayrıntısı sözleşmesi |
+| GoogleBooksAPI, OpenLibraryAPI | HTTP istekleri, zaman aşımı ve sağlayıcı hataları |
+| GoogleBooksAdapter, OpenLibraryAdapter | Sağlayıcı JSON verisini BookImportData ve BookSearchPage biçimine dönüştürme |
+| CatalogCache | Sağlayıcı başına sınırlı sonuç önbelleği ve kota bekleme süresi |
+| BookImportData | Mevcut kitap formuna aktarılabilen geçici katalog kaydı |
+
+[Adapter UML diyagramı](diagrams/adapter.mmd)
+
+## Yapılandırma ve kota
+
+Google Cloud projesinde Books API’yi etkinleştirin ve anahtarı proje kökündeki `.env` dosyasına ekleyin.
 
 ```dotenv
 GOOGLE_BOOKS_API_KEY=buraya_kendi_anahtarinizi_yazin
 ```
 
-Anahtar yoksa parametre gönderilmez; bu, Google'ın anahtarsız isteği kabul edeceği
-anlamına gelmez. Resmî belgeler uygulama kimliği için API anahtarı veya OAuth tanımlar.
-Google Cloud projesinde Books API etkinleştirilmeli ve anahtarın izinleri/kotası
-kontrol edilmelidir. Anahtar yalnızca sunucu yapılandırmasından okunur; HTML,
-JavaScript, oturum çerezi veya hata yanıtına yazılmaz. `.env` Git dışında kalır.
+Anahtar uygulama sunucusunda kalır. Google’ın uyguladığı kota Cloud Console’da yönetilir. Bütünleştirme, tekrarlanan arama ve ayrıntı isteklerini azaltır. Başarılı yanıtlar her sağlayıcı için 10 dakika ve en fazla 256 sonuç sayfası veya ayrıntı kaydı boyunca süreç belleğinde tutulur. Kota yanıtından sonra yeni istekler en az 60 saniye bekletilir. Daha uzun sayısal `Retry-After` değeri varsa kullanılır. Açık oturumlar aynı Flask sürecinde önbelleği paylaşır. Birden fazla sunucu süreci kendi önbelleğini kullanır. Open Library anahtar gerektirmez.
 
-Sunucu açıksa `Ctrl+C` ile durdurup yeniden başlatın:
+## Veritabanı geçişi
 
-```powershell
-.\.venv\Scripts\python.exe -m flask --app app:create_app run
-```
+Sunucuyu durdurup SQLite yedeği aldıktan sonra `init-db` ve `check-db` çalıştırın. Geçiş mevcut kitaplara boş bırakılabilen `cover_url`, `description`, `publisher`, `publication_year` ve `language` sütunlarını ekler. Kitap kimlikleri, ödünçler ve rezervasyon ilişkileri korunur. [Kurulum ve geçiş adımları](KURULUM.md).
 
-## Kullanıcı akışı
-
-1. Yönetici hesabıyla giriş yapın ve **Kitaplar** sayfasını açın.
-2. **Google Books ile Kitap Ekle** düğmesine basın.
-3. Başlık, yazar veya ISBN alanlarından en az birini doldurup arayın.
-4. İlk 12 sonuçta kapak, başlık, yazar ve ISBN görünür. Kapak eksikse yer tutucu gösterilir.
-5. **Seç ve düzenle** seçilen Google kayıt kimliğiyle ayrıntıyı yeniden getirir.
-6. Mevcut kitap formu doldurulur; bu adım veritabanına yazmaz.
-7. Bilgileri düzeltin. Fiziksel/elektronik türünü, raf veya dosya adresini ve
-   adet/lisans sayısını belirleyin. Son kaydetme mevcut Factory Method yolunu kullanır.
-
-Varsayılan tür fiziksel, adet 1, kategori boş gelir. Google bir kitap sattığı veya
-e-kitap önizlemesi sunduğu için kütüphanenin o kitaba/lisansa sahip olduğu varsayılmaz.
-Google bağlantısı otomatik olarak e-kitap dosyası sayılmaz.
-
-Arama POST ve CSRF korumalıdır. Alanlar Google'a gönderilir; kapaklar tarayıcıdan
-izin verilen Google alan adlarından yüklenir. Google'a kütüphane parolası, oturum
-kimliği veya yerel üye bilgisi gönderilmez.
-
-## Mimari ve gerçek Adapter
-
-| Sınıf | Kalıptaki rol | Dosya |
-| --- | --- | --- |
-| BookDataProvider | Uygulamanın hedef arayüzü | patterns/adapter.py |
-| GoogleBooksAPI | Uyumsuz dış hizmet istemcisi (Adaptee) | services/google_books_api.py |
-| GoogleBooksAdapter | Hedef arayüzü uygulayan nesne adaptörü | patterns/adapter.py |
-| BookImportData | Dönüştürülmüş geçici veri nesnesi | patterns/adapter.py |
-
-`GoogleBooksAdapter`, `GoogleBooksAPI` nesnesini bileşim yoluyla içerir.
-`search_books(title, author, isbn)` çağrısı `intitle`, `inauthor`, `isbn` sorgusuna
-çevrilir ve `search_volumes` ile dış API'ye gönderilir. Birden fazla alan birlikte aranır.
-`get_book(source_id)` seçilen kaydı getirip aynı dönüşümü uygular.
-İstemciye dış `volumeInfo` sözlüğü yerine iç alanlar sunulur.
-
-```python
-provider: BookDataProvider = GoogleBooksAdapter(GoogleBooksAPI(api_key))
-results = provider.search_books(title='Nutuk')
-draft = provider.get_book(results[0].source_id)
-form_data = draft.to_form()
-# Kullanıcı formu düzelttikten sonra:
-# book_service.save_book(form_data, user_id)
-```
-
-HTTP rotaları `routes/google_books.py` içindedir. Son kayıt `routes/books.py` ve
-`services/book_service.py` üzerinden yapılır. Fabrika kitap ürününü oluşturur;
-Adapter dış kaynağı dönüştürür. İki kalıbın sorumlulukları ayrıdır.
-
-## Alan dönüşümü ve eksikler
-
-| Google alanı | İç alan / davranış |
-| --- | --- |
-| id | source_id; yalnızca seçme/yeniden getirme için |
-| volumeInfo.title | title; eksikse boş ve uyarı |
-| volumeInfo.authors | author; geçerli metinler virgülle birleştirilir |
-| industryIdentifiers | Geçerli ISBN-13 tercih edilir; yoksa ISBN-10 |
-| imageLinks.thumbnail / smallThumbnail | Güvenli HTTPS kapak adresi |
-
-Bozuk türler ve eksik alanlar uygulamayı çökertmez. Başlık/yazar eksikse kullanıcı
-tamamlamadan kaydedemez. ISBN eksik veya bozuksa boş bırakılır ve uyarı gösterilir.
-İçe aktarma formunda başlık/yazar sınırı aşılmışsa kullanıcı kısaltmalıdır; veri sessizce kesilmez.
-Kimliği bozuk sonuçlar atlanır; tamamı kullanılamazsa Türkçe hata döner.
-
-Kapak için yalnızca `books.google.com` ve `books.googleusercontent.com` kabul edilir.
-HTTP HTTPS'e çevrilir, varsa `key` sorgu parametresi temizlenir. Diğer kaynaklar
-gösterilmez. CSP bu iki alan adına izin verir; tarayıcı `no-referrer` kullanır.
-Kapak ve Google kimliği bu aşamada SQLite'a eklenmez; yalnızca seçme arayüzü verisidir.
-
-## Hatalar ve tutarlılık
-
-- HTTP istemcisi bağlantı için 3, okuma için 8 saniye zaman aşımı kullanır.
-- Ağ hatası, zaman aşımı, 401/403 erişim reddi, 404, 429/kota ve diğer başarısız
-  durumlar `BookProviderError` ile Türkçe mesaja çevrilir.
-- Kota için otomatik tekrar deneme yapılmaz; kullanıcıya daha sonra denemesi ve
-  anahtar/kota kontrolü önerilir.
-- JSON olmayan yanıtlar, hatalı sonuç listesi ve kimlik uyuşmazlığı reddedilir.
-- API hatasının ham metni veya istek URL'si kullanıcıya gösterilmez; anahtar sızdırılmaz.
-- Yeniden yönlendirmeler takip edilmez; kayıt kimliği sabit Google URL'sine eklenmeden doğrulanır.
-- Arama/önizleme yazmaz. Son kayıtta başlık, yazar, ISBN, kategori ve stok doğrulamaları sürer.
-- ISBN normalleştirilir; aynı ISBN-10/ISBN-13 karşılığı aynı baskı sayılarak reddedilir.
-  Kontrol ve yazma `BEGIN IMMEDIATE` işlemi içinde yapılır; SQL UNIQUE koruması sürer.
-- Üye veya oturumsuz kullanıcı Google arama/içe aktarma yoluna erişemez.
-
-## UML
-
-```mermaid
-classDiagram
-    class BookDataProvider {
-        <<interface>>
-        +search_books(title, author, isbn) BookImportData[]
-        +get_book(source_id) BookImportData
-    }
-    class GoogleBooksAPI {
-        +search_volumes(query) dict
-        +get_volume(volume_id) dict
-    }
-    class GoogleBooksAdapter {
-        -api GoogleBooksAPI
-        +search_books(title, author, isbn) BookImportData[]
-        +get_book(source_id) BookImportData
-        +adapt(item) BookImportData
-    }
-    class BookImportData {
-        +title
-        +author
-        +isbn
-        +thumbnail
-        +to_form() dict
-    }
-    BookDataProvider <|.. GoogleBooksAdapter
-    GoogleBooksAdapter *-- GoogleBooksAPI : içerir
-    GoogleBooksAdapter ..> BookImportData : dönüştürür
-    GoogleBooksRoutes ..> BookDataProvider : kullanır
-    BookImportData ..> BookService : düzenlenmiş form
-    BookService ..> BookCreator : Factory Method
-```
-
-Bağımsız kaynak: [adapter.mmd](diagrams/adapter.mmd).
-
-## Avantajlar ve dezavantajlar
-
-Avantajlar: Google JSON alanları rotalara ve modellere yayılmaz; başka bir sağlayıcı
-aynı arayüzü uygulayabilir; istemci bağımsız test edilir; eksik veri dönüşümü merkezileşir.
-Gevşek bağlılık ve tek sorumluluk desteklenir.
-
-Dezavantajlar: ek arayüz/dönüşüm katmanı gerekir; Google şeması değişirse adaptör
-güncellenmelidir; başlık/ISBN doğruluğunu dış kaynak garantilemez. API kesintisi ve
-kota uygulamanın kontrolünde değildir. Kapak görüntüleme internet erişimine bağlıdır.
-
-## Test ve gerçek API durumu
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_adapter.py -q
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-Otomatik testler gerçek Google'a bağlanmaz; dış HTTP yanıtları taklit edilir.
-Veriler bağımsız geçici SQLite'a yazılır. Gerçek çalıştırma sonuçları [TEST.md](TEST.md) içindedir.
-
-Bu aşamada mevcut yerel yapılandırmada API anahtarı yoktur. Gerçek `Nutuk` başlık
-araması denendi ve Google kota/hız sınırı hatası döndürdü. Bu nedenle canlı kaynaktan
-başarılı arama veya gerçek kitap aktarımı yapıldığı iddia edilmez. Yerel CRUD ve
-taklit yanıtlarla uçtan uca aktarım çalışır; canlı arama için Google erişimi/kotası gerekir.
-
-## Resmî kaynaklar
-
-- [Google Books kullanım kılavuzu](https://developers.google.com/books/docs/v1/using)
-- [Volumes.list başvuru belgesi](https://developers.google.com/books/docs/v1/reference/volumes/list)
+[Google Books API](https://developers.google.com/books/docs/v1/using) · [Open Library Search API](https://openlibrary.org/dev/docs/api/search) · [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers)

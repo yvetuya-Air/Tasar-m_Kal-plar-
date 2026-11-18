@@ -84,6 +84,8 @@ Gösterim tarihleri yükleme makinesinin takvim gününden türetilir. Gerçek �
 
 Mevcut veritabanını güncellerken sunucuyu durdurup SQLite backup API veya uygun araçla yedek alın. Sonra yalnız `init-db`, `check-db` çalıştırın. Gerçek veri varsa `seed-demo` çalıştırmayın; hatayı aşmak için dosyayı silmeyin. Oturum sürümü geçişinden sonra yeniden giriş gerekir.
 
+Aşama 13 geçişinde `init-db` kitap tablosuna kapak adresi, açıklama, yayınevi, yayın yılı ve dil sütunlarını ekler. Mevcut kayıtlar ve ilişkiler korunur. Open Library anahtar gerektirmez. Google Books kurulumu ve kota davranışı [harici katalog kılavuzunda](ADAPTER.md) açıklanır.
+
 ## 7. Uygulamanın çalıştırılması
 
 ```powershell

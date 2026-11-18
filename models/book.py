@@ -17,6 +17,11 @@ class Book(RowModel, ABC):
     shelf_location: str | None
     file_url: str | None
     created_at: str
+    cover_url: str | None = None
+    description: str | None = None
+    publisher: str | None = None
+    publication_year: int | None = None
+    language: str | None = None
 
     @property
     @abstractmethod

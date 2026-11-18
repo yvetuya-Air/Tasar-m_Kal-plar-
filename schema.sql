@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS books (
  book_type TEXT NOT NULL CHECK(book_type IN ('physical','ebook')),
  total_copies INTEGER NOT NULL DEFAULT 1 CHECK(typeof(total_copies)='integer' AND total_copies>=1),
  shelf_location TEXT, file_url TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ cover_url TEXT, description TEXT, publisher TEXT, publication_year INTEGER, language TEXT,
  CHECK((book_type='physical' AND shelf_location IS NOT NULL AND length(trim(shelf_location))>0 AND file_url IS NULL)
  OR (book_type='ebook' AND file_url IS NOT NULL AND length(trim(file_url))>0 AND shelf_location IS NULL))
 );

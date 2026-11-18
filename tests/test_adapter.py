@@ -241,11 +241,13 @@ def test_permissions_and_csrf(app,fake_http,route):
     fake_http.get.assert_not_called()
 
 
-def test_api_failure_ui_no_database_write(app,fake_http):
+def test_api_failure_ui_no_database_write(app,fake_http,monkeypatch):
     fake_http.get.side_effect=requests.Timeout('server-only-secret')
+    monkeypatch.setattr(requests, 'get', Mock(side_effect=requests.ConnectionError()))
     client=login(app)
     result=client.post('/kitaplar/google',data={'csrf_token':csrf(client,'/kitaplar/google'),'title':'test'})
     assert result.status_code==503 and 'zaman aşımına'.encode() in result.data
+    assert b'Open Library' in result.data
     assert b'server-only-secret' not in result.data
     with app.app_context():
         assert get_db().execute('SELECT COUNT(*) FROM books').fetchone()[0]==2

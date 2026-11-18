@@ -67,7 +67,7 @@ def create_app(test_config=None):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
         response.headers['Referrer-Policy'] = 'same-origin'
-        response.headers['Content-Security-Policy'] = "default-src 'self'; style-src 'self'; img-src 'self' https://books.google.com https://books.googleusercontent.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+        response.headers['Content-Security-Policy'] = "default-src 'self'; style-src 'self'; img-src 'self' https://books.google.com https://books.googleusercontent.com https://covers.openlibrary.org; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
         if response.mimetype == 'text/html':
             response.headers['Cache-Control'] = 'no-store'
         return response

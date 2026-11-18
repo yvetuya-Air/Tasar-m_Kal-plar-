@@ -2,7 +2,7 @@
 
 **Ders:** EBLG443 — Tasarım Kalıpları
 
-**Proje:** Kütüphane Yönetim Sistemi · Aşama 11
+**Proje:** Kütüphane Yönetim Sistemi · Aşama 13
 
 ## 1. Mimari yaklaşım
 
@@ -17,9 +17,13 @@ flowchart TD
     D --> F[sqlite3 bağlantısı ve SQL işlemleri]
     E --> F
     F --> G[(SQLite dosyası)]
-    D --> H[GoogleBooksAdapter]
+    D --> Q[CatalogCache]
+    Q --> H[GoogleBooksAdapter]
+    Q --> L[OpenLibraryAdapter]
     H --> I[GoogleBooksAPI HTTP istemcisi]
+    L --> N[OpenLibraryAPI HTTP istemcisi]
     I --> J[Google Books]
+    N --> O[Open Library]
     D --> K[Jinja2 şablonları]
     K --> A
 ```
@@ -59,7 +63,8 @@ Grafikler SQLite sorgularının Jinja ile SVG'ye dönüştürülmesidir; uzak gr
 | services/reservation_service.py | FIFO uygun üye kuyruğu, kayıt/iptal |
 | services/notification_service.py | Aboneleri yükleme, Observer yayını, tekillik, kişisel okuma |
 | services/dashboard_service.py | Role göre filtreli gerçek istatistikler ve etkinlikler |
-| services/google_books_api.py | Sabit dış URL, HTTP zaman aşımı ve hata çevirisi |
+| services/google_books_api.py, open_library_api.py | Sabit dış URL, HTTP zaman aşımı ve hata çevirisi |
+| services/catalog_cache.py | Sonuç ve ayrıntı önbelleği, sağlayıcıya özel kota beklemesi |
 | services/validation.py | Kimlik aralığı, sayfalama ve LIKE kaçışı |
 | seed.py, services/demo_accounts.py | Yalnız açık komutla yerel gösterim hazırlama |
 
@@ -173,7 +178,7 @@ Rezervasyon geçişleri: `active → notified/cancelled/fulfilled`, `notified �
 
 Form → rol/CSRF → book_service.prepare_book → somut BookCreator.prepare_book → create_book → ürün doğrulaması → ISBN/stok/geçmiş kuralları → kitap ve etkinlik kaydı → commit → yönlendirme.
 
-Google araması → GoogleBooksAdapter → GoogleBooksAPI → dış JSON → BookImportData → düzenlenebilir kitap formu → aynı Factory Method kayıt akışı. Arama ve önizleme SQLite'a kitap yazmaz; kaydetme ayrıca onaylanır. API anahtarı tarayıcıya gönderilmez. Kapak adresi Google alan adlarıyla sınırlandırılır, HTTPS'e çevrilir ve key parametresi çıkarılır.
+Harici arama seçilen adaptöre, HTTP istemcisine ve sağlayıcıya gider. İki adaptör de dış JSON yanıtını BookImportData biçimine dönüştürür. Düzenlenebilir taslak, mevcut Factory Method kayıt akışında kullanılır. Google Books arama hatasında Open Library geçişi uygulanır. API anahtarı sunucuda kalır ve kapak adresleri sağlayıcı alan adlarıyla sınırlandırılır. [Harici katalog kılavuzu](ADAPTER.md)
 
 ### İade, Strategy ve Observer
 

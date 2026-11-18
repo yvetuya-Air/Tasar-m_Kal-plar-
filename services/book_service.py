@@ -4,6 +4,7 @@ from database import get_db
 from models.book import Book
 from models.isbn import valid_isbn, normalize_isbn, isbn_variants
 from patterns.factory_method import CREATORS
+from patterns.adapter import safe_thumbnail
 from services.notification_service import NotificationService
 from services.validation import record_id, escaped_like
 
@@ -40,12 +41,29 @@ def prepare_book(form, existing=None):
     creator_class = CREATORS.get(data['book_type'])
     if creator_class is None:
         raise BookValidationError('Geçerli bir kitap türü seçin.')
+    metadata = {}
+    for field, limit in (('cover_url', 2000), ('description', 10000),
+                         ('publisher', 200), ('language', 50), ('publication_year', 4)):
+        raw = form.get(field, getattr(existing, field, None))
+        value = str(raw).strip() if raw is not None else ''
+        if len(value) > limit:
+            raise BookValidationError('Bibliyografik alanlardan biri çok uzun.')
+        metadata[field] = value or None
+    if metadata['cover_url']:
+        metadata['cover_url'] = safe_thumbnail(metadata['cover_url'])
+        if not metadata['cover_url']:
+            raise BookValidationError('Kapak adresi Google Books veya Open Library kaynağından olmalıdır.')
+    year = metadata['publication_year']
+    if year:
+        if not year.isascii() or not year.isdecimal() or int(year) == 0:
+            raise BookValidationError('Yayın yılı 1 ile 9999 arasında olmalıdır.')
+        metadata['publication_year'] = int(year)
     try:
         return creator_class().prepare_book(
             id=existing.id if existing else None, title=data['title'], author=data['author'],
             isbn=isbn or None, category_id=category_id, total_copies=copies,
             shelf_location=data['shelf_location'] or None, file_url=data['file_url'] or None,
-            created_at=existing.created_at if existing else '')
+            created_at=existing.created_at if existing else '', **metadata)
     except ValueError as error:
         raise BookValidationError(str(error)) from error
 
@@ -72,11 +90,12 @@ def save_book(form, user_id, book_id=None):
             if existing and existing.book_type != book.book_type and has_history(db, existing.id):
                 raise BookValidationError('Ödünç veya rezervasyon geçmişi olan kitabın türü değiştirilemez.')
             values = (book.title,book.author,book.isbn,book.category_id,book.book_type,book.total_copies,book.shelf_location,book.file_url)
+            values += (book.cover_url, book.description, book.publisher, book.publication_year, book.language)
             if existing:
-                db.execute('UPDATE books SET title=?,author=?,isbn=?,category_id=?,book_type=?,total_copies=?,shelf_location=?,file_url=? WHERE id=?', (*values,book_id))
+                db.execute('UPDATE books SET title=?,author=?,isbn=?,category_id=?,book_type=?,total_copies=?,shelf_location=?,file_url=?,cover_url=?,description=?,publisher=?,publication_year=?,language=? WHERE id=?', (*values,book_id))
                 action = 'book_updated'
             else:
-                book_id = db.execute('INSERT INTO books(title,author,isbn,category_id,book_type,total_copies,shelf_location,file_url) VALUES(?,?,?,?,?,?,?,?)', values).lastrowid
+                book_id = db.execute('INSERT INTO books(title,author,isbn,category_id,book_type,total_copies,shelf_location,file_url,cover_url,description,publisher,publication_year,language) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', values).lastrowid
                 action = 'book_created'
             db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)', (user_id,action,f'Kitap #{book_id}: {book.title}'))
             if existing:

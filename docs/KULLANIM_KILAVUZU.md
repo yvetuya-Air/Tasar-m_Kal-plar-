@@ -43,15 +43,15 @@ Katalog araması başlık, yazar veya ISBN üzerinde yapılır. Türkçe I/İ e�
 
 **Sil** önce onay sayfasını açar; POST onayı kaydı siler. Geçmişli kitap silinemez, açıklama gösterilir. İşlem geçmişini korumak için doğrudan veritabanından silme yapılmamalıdır.
 
-## 4. Google Books entegrasyonu
+## 4. Harici katalog entegrasyonu
 
-1. Yönetici olarak **Kitaplar → Google Books ile Kitap Ekle** düğmesine basın.
+1. Yönetici olarak **Kitaplar → Harici Katalogdan Kitap Ekle** düğmesine basın.
 2. Başlık, yazar veya ISBN alanlarından en az birini doldurun. Birden fazla alan birlikte aranır.
-3. **Google Books'ta ara** seçin. En fazla 12 sonuç; varsa kapak, başlık, yazar ve ISBN görüntülenir.
+3. Google Books veya Open Library kaynağını seçip **Ara** düğmesine basın. Bir sayfada en fazla 12 sonuç görüntülenir.
 4. **Seç ve düzenle** ile kaydı önizleme formuna aktarın. Bu adım henüz SQLite'a yazmaz.
-5. Eksik alan uyarılarını giderin; tür, adet/lisans, raf veya dosya adresini belirleyip **Kitabı ekle** ile kaydedin.
+5. Kapak, açıklama ve bibliyografik alanları kontrol edin. Eksik bilgileri tamamlayın. Tür, adet/lisans, raf veya dosya adresini belirleyip **Kitabı ekle** ile kaydedin.
 
-Arama alanları Google'a gönderilir. Bağlantı, kota veya geçersiz yanıt Türkçe hata üretir; hata durumunda kitap eklenmez. Son gerçek deneme kota nedeniyle engellenmiştir. Kendi anahtarınızı yalnız yerel `.env` içinde tanımlayıp sunucuyu yeniden başlatın; arayüze veya Git'e yazmayın. Servis kullanılamıyorsa yerel kitap formu çalışmaya devam eder.
+Arama alanları seçilen sağlayıcıya gönderilir. Google Books erişiminde sorun çıkarsa uygulama Open Library’yi dener ve sonuçların kaynağını gösterir. [Harici katalog kılavuzu](ADAPTER.md)
 
 ## 5. Üye yönetimi
 

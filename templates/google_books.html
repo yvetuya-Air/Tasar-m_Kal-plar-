@@ -1,24 +1,38 @@
 {% extends 'base.html' %}
-{% block title %}Google Books · Kütüphane{% endblock %}
+{% block title %}Harici Katalog · Kütüphane{% endblock %}
 {% block content %}
 <a href="{{ url_for('books.index') }}">← Kitaplara dön</a>
-<div class="page-heading"><div><span class="badge">HARİCİ KİTAP KAYNAĞI</span><h1>Google Books ile Kitap Ekle</h1><p>Arayın, bir kitap seçin ve kaydetmeden önce bilgilerini düzenleyin.</p></div></div>
+<div class="page-heading"><div><h1>Harici Katalogdan Kitap Ekle</h1><p>Arayın, bir kitap seçin ve kaydetmeden önce bilgilerini düzenleyin.</p></div></div>
 <section class="panel google-search"><form method="post" action="{{ url_for('google_books.search') }}" class="book-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field"><label for="search-title">Kitap adı</label><input id="search-title" name="title" value="{{ values.get('title','') }}" maxlength="200" placeholder="Örneğin: Nutuk"></div>
   <div class="field"><label for="search-author">Yazar</label><input id="search-author" name="author" value="{{ values.get('author','') }}" maxlength="200" placeholder="Yazar adı"></div>
   <div class="field"><label for="search-isbn">ISBN</label><input id="search-isbn" name="isbn" value="{{ values.get('isbn','') }}" maxlength="24" placeholder="ISBN-10 veya ISBN-13"></div>
-  <div class="field search-submit"><button class="button" type="submit">Google Books'ta ara →</button></div>
-</form><p class="note">En az bir alan doldurun. Birden fazla alan birlikte aranır. İlk 12 sonuç gösterilir. Arama alanları Google Books'a gönderilir; bağlantı ve kota koşulları geçerlidir.</p></section>
+  <div class="field"><label for="search-source">Kaynak</label><select id="search-source" name="source">{% for key, label in sources.items() %}<option value="{{ key }}" {% if source == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field search-submit"><button class="button" type="submit">Ara</button></div>
+</form><p class="note">En az bir alan doldurun. Arama alanları seçilen kaynağa gönderilir. Google Books yanıt veremezse arama Open Library’de tekrarlanır.</p></section>
 {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
-{% if results is not none %}
-  <p class="note">{{ results|length }} sonuç gösteriliyor · Kaynak: Google Books</p>
-  {% if not results %}<section class="panel empty-state"><h2>Sonuç bulunamadı</h2><p>Arama alanlarını azaltmayı veya farklı bir başlık, yazar ya da ISBN kullanmayı deneyin.</p></section>{% endif %}
-  <div class="import-grid">{% for result in results %}<article class="import-card">
+{% if notice %}<div class="notice" role="status">{{ notice }}</div>{% endif %}
+{% if result %}
+  <p class="note">{{ result.books|length }} sonuç gösteriliyor · {{ sources[source] }}</p>
+  {% if not result.books %}<section class="panel empty-state"><h2>Bu sayfada sonuç bulunamadı</h2><p>Arama alanlarını azaltmayı veya farklı bir başlık, yazar ya da ISBN kullanmayı deneyin.</p></section>{% endif %}
+  <div class="import-grid">{% for result in result.books %}<article class="import-card">
     <div class="cover-frame">{% if result.thumbnail %}<img src="{{ result.thumbnail }}" alt="{{ result.title or 'Kitap' }} kapağı" loading="lazy" referrerpolicy="no-referrer">{% else %}<span>Kapak<br>bulunamadı</span>{% endif %}</div>
     <div class="import-info"><h2>{{ result.title or 'Başlık bilgisi yok' }}</h2><p>{{ result.author or 'Yazar bilgisi yok' }}</p><p class="isbn-label">ISBN: {{ result.isbn or 'Belirtilmemiş' }}</p>
     {% if result.warnings %}<span class="missing-hint">Eksik bilgileri sonraki adımda tamamlayabilirsiniz.</span>{% endif %}
-    <form action="{{ url_for('google_books.preview') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="source_id" value="{{ result.source_id }}"><button class="button" type="submit">Seç ve düzenle →</button></form></div>
+    <form action="{{ url_for('google_books.preview') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="source" value="{{ source }}"><input type="hidden" name="source_id" value="{{ result.source_id }}"><button class="button" type="submit">Seç ve düzenle →</button></form></div>
   </article>{% endfor %}</div>
+  {% if page > 1 or has_next %}
+  <nav aria-label="Arama sonucu sayfaları">
+    <form action="{{ url_for('google_books.search') }}" method="post" class="pagination">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source" value="{{ source }}">
+      {% for key, value in values.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      {% if page > 1 %}<button class="button secondary-button" name="page" value="{{ page - 1 }}">← Önceki</button>{% endif %}
+      <span>Sayfa {{ page }}</span>
+      {% if has_next %}<button class="button secondary-button" name="page" value="{{ page + 1 }}">Sonraki →</button>{% endif %}
+    </form>
+  </nav>
+  {% endif %}
 {% endif %}
 {% endblock %}

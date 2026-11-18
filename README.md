@@ -2,13 +2,13 @@
 
 **Ders:** EBLG443 — Tasarım Kalıpları
 
-**Belge sürümü:** Aşama 12 · GitHub yayın hazırlığı · 18 Kasım 2026
+**Belge sürümü:** V2.0 geliştirme · Aşama 13 · 18 Kasım 2026
 
 **Hedef depo:** Kutuphane-Yonetim-Sistemi
 
 **Açıklama:** EBLG443 Tasarım Kalıpları Dersi — Kütüphane Yönetim Sistemi
 
-Yerel main dalı hazırlanmıştır. [Son teslim raporu ve GitHub komutları](docs/GITHUB_YAYINLAMA.md) gerçek test kanıtlarını ve yayın durumunu açıklar. Uzak depoya gönderim yapılmamıştır; v1.0.0 sürüm notları taslaktır.
+V1 yerel `main` dalında, V2 çalışmaları `develop` dalındadır. [V1 teslim raporu ve GitHub komutları](docs/GITHUB_YAYINLAMA.md) önceki doğrulamaları açıklar.
 
 ## Proje tanımı ve amacı
 
@@ -18,7 +18,7 @@ Kütüphane Yönetim Sistemi, kitap koleksiyonu ile üye, ödünç, iade ve reze
 
 - Yönetici ve Üye rolleri; parola özeti, süreli oturum, sunucu tarafı yetkilendirme ve CSRF koruması.
 - Fiziksel ve elektronik kitap ekleme, düzenleme, arama; geçmişi olmayan kitabı silme.
-- Google Books başlık, yazar ve ISBN araması; düzenlenebilir önizleme ve ISBN tekrar denetimi.
+- Google Books ve Open Library ile sayfalı başlık, yazar ve ISBN araması, kota durumunda kaynak geçişi, düzenlenebilir önizleme ve ISBN tekrar denetimi. [Harici katalog kılavuzu](docs/ADAPTER.md)
 - Üye ekleme, düzenleme, pasifleştirme, etkinleştirme ve son 50 ödüncün geçmişi; isteğe bağlı bağlı Üye hesabı.
 - Stok ve kronolojik rezervasyon sırası denetimli ödünç verme; atomik iade ve üyelik türüne göre ceza.
 - Kullanılamayan kitap için rezervasyon, iptal ve kişisel uygulama içi bildirimler.
@@ -37,7 +37,7 @@ E-posta/SMS, ödeme/tahsilat, herkese açık kayıt, parola sıfırlama, dosya y
 | Veri | Python sqlite3, SQL kısıtları, görünüm ve tetikleyiciler; ORM yoktur |
 | Güvenlik | Werkzeug parola özetleme, imzalı Flask çerezi, oturum sürümü, özel CSRF denetimi |
 | Ön yüz | HTML5, CSS3, JavaScript, yerel SVG ikon/grafikler |
-| Dış servis | requests üzerinden Google Books; python-dotenv ile ortam yapılandırması |
+| Dış servis | requests üzerinden Google Books ve Open Library; python-dotenv ile ortam yapılandırması |
 | Test | pytest; isteğe bağlı Node.js/Playwright ve yerel Chromium |
 | Sürüm denetimi | Git; GitHub uyumlu Markdown ve Mermaid belgeleri |
 
@@ -48,7 +48,7 @@ E-posta/SMS, ödeme/tahsilat, herkese açık kayıt, parola sıfırlama, dosya y
 | Kalıp | Tür | Gerçek iş sorumluluğu |
 | --- | --- | --- |
 | Factory Method | Yaratımsal | BookCreator alt sınıflarının PhysicalBook/EBook üretmesi |
-| Adapter | Yapısal | GoogleBooksAPI verisini BookDataProvider üzerinden iç biçime uyarlama |
+| Adapter | Yapısal | Google Books ve Open Library verisini BookDataProvider üzerinden iç biçime uyarlama |
 | Strategy | Davranışsal | Öğrenci 2, öğretmen 1, normal üye 5 TL/gün cezası |
 | Observer | Davranışsal | Kullanılabilir kitap için rezervasyon sahiplerine tekil bildirim |
 
@@ -108,7 +108,7 @@ Yerel gösterim hesapları: Yönetici `demo_yonetici` / `DemoYonetici!2026`; Üy
 
 18 Kasım 2026 tarihli **12. aşama son tam çalıştırmasında 374 pytest vakası başarılıdır**; başarısız/hata/atlanan vaka yoktur, terminal süresi **277,45 saniyedir**. Yeni bağımsız SQLite üzerinde **100 Chromium doğrulaması** da yeniden başarılıdır. [Gerçek test raporu](docs/TEST.md), [son JUnit](docs/audit/pytest-stage12.xml) ve [teslim denetimi](docs/audit/release-stage12.json) kanıtları korur. Önceki aşama sonuçları tarihsel olarak ayrıca saklanır.
 
-Canlı Google Books denemesi anahtarsız erişimde kota nedeniyle engellenmiştir; başarılı canlı aktarım iddia edilmez. İç dönüşüm ve kayıt akışı taklit dış yanıtlarla sınanmıştır. Fiziksel telefon, ekran okuyucu ve Firefox/Safari kontrolleri henüz yürütülmemiştir.
+Canlı Open Library ISBN araması ve kitap ayrıntısı doğrulandı. Aşama 13 canlı Google Books denemesi kota yanıtı verdi. İç dönüşüm, otomatik kaynak geçişi ve kayıt akışı taklit dış yanıtlarla sınandı. [Test sonuçları](docs/TEST.md)
 
 ## Uygulama ekran görüntüleri
 

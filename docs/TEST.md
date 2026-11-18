@@ -1,5 +1,13 @@
 # Test Raporu
 
+## Aşama 13 — Harici katalog doğrulaması
+
+- V1 başlangıç ölçümü: `python -m pytest -q` ile 374 test geçti.
+- Aşama 13: aynı komutla 385 test geçti. Yeni senaryolar iki sağlayıcının sayfalamasını, Open Library başlık/yazar/ISBN sorgularını, bozuk yanıtları, kota sonrası geçişi, önbellek süresini, formdan SQLite’a kaydı ve V1 şema geçişini kapsar. Otomatik pakette dış HTTP yanıtları taklit edilir.
+- Canlı Open Library denemesinde `9780140328721` ISBN araması ve ayrıntı isteği başarılı oldu. Kayıtta başlık, yazar, ISBN, yayınevi, yayın yılı, dil, kapak adresi ve açıklama mevcuttu.
+- Canlı Google Books denemesi kota yanıtı verdi. Kota sonrası uygulama akışı, iki dış yanıtı taklit eden entegrasyon testinde doğrulandı.
+- Yerel SQLite veritabanı önce SQLite backup API ile yedeklendi. Geçişten sonra sekiz tablodaki tüm eski sütun değerleri yedekle karşılaştırıldı. `integrity_check` ve `foreign_key_check` başarılı oldu.
+
 ## Aşama 12 — son teslim doğrulaması
 
 18 Kasım 2026'da tam otomatik paket yeniden çalıştırılmıştır: **374 başarılı, 0 başarısız, 0 hata, 0 atlandı**. Terminal süresi **277,45 saniyedir**; XML'nin suite_seconds değeri pytest raporlama ek yükü nedeniyle küçük fark gösterebilir. [Son JUnit](audit/pytest-stage12.xml), [vaka bazlı son sonuçlar](audit/release-stage12.json) ve [100 doğrulamalı yeni tarayıcı kaydı](screenshots/stage12/ui-test-result.json) bu aşamaya aittir.

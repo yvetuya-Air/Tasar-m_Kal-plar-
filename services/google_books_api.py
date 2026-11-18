@@ -4,9 +4,17 @@ import requests
 
 
 class BookProviderError(RuntimeError):
-    def __init__(self, message, kind='unavailable'):
+    def __init__(self, message, kind='unavailable', retry_after=None):
         super().__init__(message)
         self.kind = kind
+        self.retry_after = retry_after
+
+
+def retry_delay(response):
+    value = getattr(response, 'headers', {}).get('Retry-After')
+    if isinstance(value, str) and value.isascii() and value.isdecimal() and len(value) <= 9:
+        return max(60, int(value))
+    return 60
 
 
 class GoogleBooksAPI:
@@ -34,8 +42,9 @@ class GoogleBooksAPI:
         reasons = []
         if isinstance(api_error,dict) and isinstance(api_error.get('errors'),list):
             reasons = [item.get('reason') for item in api_error['errors'] if isinstance(item,dict)]
-        if response.status_code == 429 or (response.status_code == 403 and any(reason in ('quotaExceeded','dailyLimitExceeded','rateLimitExceeded','userRateLimitExceeded') for reason in reasons)):
-            raise BookProviderError('Google Books istek kotası veya hız sınırı aşıldı. Daha sonra tekrar deneyin; gerekirse API anahtarınızın kotasını kontrol edin.', 'quota')
+        exhausted = isinstance(api_error, dict) and api_error.get('status') == 'RESOURCE_EXHAUSTED'
+        if response.status_code == 429 or (response.status_code == 403 and (exhausted or any(reason in ('quotaExceeded','dailyLimitExceeded','rateLimitExceeded','userRateLimitExceeded') for reason in reasons))):
+            raise BookProviderError('Google Books istek kotası veya hız sınırı aşıldı. Daha sonra tekrar deneyin; gerekirse API anahtarınızın kotasını kontrol edin.', 'quota', retry_delay(response))
         if response.status_code in (401,403):
             raise BookProviderError('Google Books erişimi reddetti. API anahtarını ve Books API izinlerini kontrol edin.', 'access')
         if response.status_code == 404:
@@ -46,8 +55,8 @@ class GoogleBooksAPI:
             raise BookProviderError('Google Books geçersiz bir yanıt döndürdü.', 'invalid_response')
         return payload
 
-    def search_volumes(self, query):
-        return self._request(params={'q':query,'maxResults':12,'printType':'books'})
+    def search_volumes(self, query, *, start_index=0):
+        return self._request(params={'q':query,'maxResults':12,'printType':'books','startIndex':start_index})
 
     def get_volume(self, volume_id):
         if not isinstance(volume_id,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',volume_id):

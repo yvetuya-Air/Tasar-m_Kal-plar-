@@ -2,13 +2,22 @@ classDiagram
     direction TB
     class BookDataProvider {
         <<abstract>>
+        +search_page(title, author, isbn, page)
         +search_books(title, author, isbn)
         +get_book(source_id)
     }
     class GoogleBooksAPI {
         +__init__(api_key, http)
-        +search_volumes(query)
+        +search_volumes(query, start_index)
         +get_volume(volume_id)
+    }
+    class OpenLibraryAPI {
+        +search_works(query, page, limit)
+        +get_work(work_id)
+    }
+    class OpenLibraryAdapter {
+        +search_page(title, author, isbn, page)
+        +get_book(source_id)
     }
     class GoogleBooksAdapter {
         +__init__(api)
@@ -26,5 +35,8 @@ classDiagram
         +to_form()
     }
     BookDataProvider <|-- GoogleBooksAdapter
+    BookDataProvider <|-- OpenLibraryAdapter
     GoogleBooksAdapter --> GoogleBooksAPI : api
+    OpenLibraryAdapter --> OpenLibraryAPI : api
     GoogleBooksAdapter ..> BookImportData : dönüştürür
+    OpenLibraryAdapter ..> BookImportData : dönüştürür
