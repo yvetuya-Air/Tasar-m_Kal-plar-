@@ -53,4 +53,8 @@ def restore_backup(target, source):
         with closing(sqlite3.connect(target, timeout=15)) as restored:
             checked.backup(restored)
             verify(restored)
+            with restored:
+                restored.execute('UPDATE users SET session_version=abs(random() % 900000000000000000)+1')
+                restored.execute('DELETE FROM password_resets')
+                restored.execute('DELETE FROM login_attempts')
     return previous

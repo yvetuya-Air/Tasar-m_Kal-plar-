@@ -19,7 +19,8 @@
   <div class="pdf-viewport"><img id="pdf-page" src="{{ url_for('digital.page_image', book_id=book.id, page=position|int) }}" data-first="{{ url_for('digital.page_image', book_id=book.id, page=1) }}" alt="Kitap sayfası"></div>
   {% else %}
   <audio id="audio-reader" controls preload="metadata" src="{{ url_for('digital.audio', book_id=book.id) }}"></audio>
-  <div class="reader-controls"><label for="speed">Oynatma hızı</label><select id="speed"><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></div>
+  <div class="reader-controls"><label for="speed">Oynatma hızı</label><select id="speed"><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+  <label for="volume">Ses düzeyi</label><input id="volume" type="range" min="0" max="1" step=".05" value="1"></div>
   {% endif %}
   <label for="reading-progress">İlerleme</label> <progress id="reading-progress" max="100" value="0"></progress>
   <p class="note" id="reader-status" role="status"></p>

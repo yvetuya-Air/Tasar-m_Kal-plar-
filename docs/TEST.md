@@ -1,5 +1,17 @@
 # Test Raporu
 
+## Aşama 23 — V2 kabul denetimi
+
+Tam Pytest paketi 344,20 saniyede tamamlandı. **408 test geçti, 0 başarısız, 0 hata, 0 atlandı.** Dış API yanıtları otomatik testlerde taklit edildi. [JUnit sonuçlarından çıkarılan özet](audit/pytest-stage23.json)
+
+Chromium üzerinde 1440, 768 ve 390 piksel genişliklerde 137 kontrol başarılı oldu. JavaScript hatası gözlenmedi. Kamera çözümlemesi üretilen video akışıyla, PDF ve WAV denemeleri test dosyalarıyla yürütüldü. PDF sayfası ve ayraç, ses konumu, hız ve ses düzeyi, rapor indirme, iki rolün gezinmesi, açık ve koyu tema ile eski ödünç/iade akışı doğrulandı. [Tarayıcı kaydı](screenshots/stage23/ui-test-result.json)
+
+Yerel SQLite dosyası önce yedeklendi. Geçişten sonra sekiz eski tablonun mevcut sütun ve satır değerleri yedekle eşleşti. Yeni şema 21 tablo içerir. SQLite bütünlük ve yabancı anahtar denetimleri başarılı oldu. Başka bir test veritabanında geri yükleme, dijital dosya baytlarının korunması ve eski oturumların iptali sınandı.
+
+Bağımsız denemede PDF raporunun metni ve XLSX dosyasının logosu doğrulandı. Dolaşım CLI komutu arka arkaya çalıştırıldığında tek gecikme bildirimi oluşturdu. `pip check` bağımlılık çakışması bildirmedi. [Belge bağlantıları](audit/documentation-links-stage23.json)
+
+[Koyu panel](screenshots/stage23/dashboard-koyu.png) · [PDF okuyucu](screenshots/stage23/pdf-okuyucu.png) · [Ses oynatıcı](screenshots/stage23/sesli-kitap.png) · [Üye kartı](screenshots/stage23/uye-karti.png) · [Raporlar](screenshots/stage23/raporlar.png)
+
 ## Aşama 13 — Harici katalog doğrulaması
 
 - V1 başlangıç ölçümü: `python -m pytest -q` ile 374 test geçti.

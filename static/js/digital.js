@@ -89,6 +89,12 @@
     document.getElementById('speed').addEventListener('change', event => {
       audio.playbackRate = Number(event.target.value);
     });
+    const volume = document.getElementById('volume');
+    volume.addEventListener('input', () => {
+      audio.muted = false;
+      audio.volume = Number(volume.value);
+    });
+    audio.addEventListener('volumechange', () => { volume.value = audio.muted ? 0 : audio.volume; });
     const save = () => post(reader.dataset.progress, {position: audio.currentTime});
     audio.addEventListener('pause', save);
     audio.addEventListener('seeked', save);

@@ -44,7 +44,7 @@ def login():
             csrf_token()
             return redirect(url_for('dashboard.panel'))
         error = 'Kullanıcı adı veya parola hatalı ya da hesap kullanıma kapalı.'
-    return render_template('login.html', error=error, username=username), 401 if error else 200
+    return render_template('login.html', error=error, username=username[:80]), 401 if error else 200
 
 
 @bp.post('/cikis')

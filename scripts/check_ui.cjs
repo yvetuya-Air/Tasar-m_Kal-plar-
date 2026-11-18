@@ -3,6 +3,7 @@ const { chromium } = require('../.ui-tools/node_modules/playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const auditStage = Number(process.env.UI_TEST_STAGE || 10);
 const output = path.resolve(__dirname, '..', process.env.UI_TEST_OUTPUT || 'docs/screenshots');
 const reportPath = path.join(output, 'ui-test-result.json');
@@ -53,6 +54,13 @@ const reportPath = path.join(output, 'ui-test-result.json');
     await page.getByLabel('Parola', { exact: true }).fill('DemoYonetici!2026');
     await page.locator('.login-form button[type=submit]').click();
     await page.waitForURL('**/panel');
+    await page.getByRole('button', { name: 'Kenar menüsünü daralt' }).click();
+    assert.equal(await page.locator('html').getAttribute('data-sidebar'), 'collapsed'); checks++;
+    await page.getByRole('button', { name: 'Kenar menüsünü genişlet' }).click();
+    await page.locator('#global-query').fill('Demo');
+    await page.locator('#global-query').press('Enter');
+    await page.waitForURL('**/kitaplar?q=Demo'); checks++;
+    await visit('/panel');
     assert.equal(await page.locator('[data-stat=members]').getAttribute('data-value'), '3'); checks++;
     await noOverflow('masaüstü panel');
     await page.screenshot({ path: path.join(output, 'dashboard-acik.png'), fullPage: true });
@@ -66,7 +74,7 @@ const reportPath = path.join(output, 'ui-test-result.json');
     await page.locator('[data-density-choice=compact]').click();
     assert.equal(await page.locator('html').getAttribute('data-density'), 'compact'); checks++;
     await page.locator('[data-density-choice=comfortable]').click();
-    const routes = ['/kitaplar','/kitaplar/ekle','/kitaplar/google','/uyeler','/odunc','/odunc/ver','/rezervasyonlar','/rezervasyonlar/ekle','/bildirimler','/tasarim-kaliplari','/ayarlar'];
+    const routes = ['/kitaplar','/kitaplar/ekle','/kitaplar/google','/kitap-kesfet','/uyeler','/kategoriler','/uye-tani','/odunc','/odunc/ver','/rezervasyonlar','/rezervasyonlar/ekle','/bildirimler','/tasarim-kaliplari','/ayarlar','/analitik','/raporlar','/dijital-kutuphane','/cezalar','/islem-gecmisi','/ayarlar/odunc-politikasi'];
     for (const route of routes) { await visit(route); await noOverflow(route); }
     await visit('/tasarim-kaliplari');
     assert.equal(await page.locator('.uml-scroll img').count(), 4); checks++;
@@ -165,6 +173,33 @@ const reportPath = path.join(output, 'ui-test-result.json');
     const denied = await member.goto(base+'/uyeler');
     assert.equal(denied.status(), 403); checks++;
     await member.goto(base+'/panel');
+    await member.goto(base+'/uye-kartim');
+    const qrImage = member.getByAltText('Üye kartı QR kodu');
+    assert.ok(await qrImage.evaluate(async element => { await element.decode(); return element.naturalWidth > 0; })); checks++;
+    await member.screenshot({path:path.join(output,'uye-karti.png'),fullPage:true});
+    if (auditStage >= 23) {
+      const cardPng = await (await member.request.get(base+'/uye-kartim/qr')).body();
+      await visit('/uye-tani');
+      await page.evaluate(async encoded => {
+        const buffer = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+        const image = await createImageBitmap(new Blob([buffer], {type:'image/png'}));
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d');
+        navigator.mediaDevices.getUserMedia = async () => {
+          context.drawImage(image, 0, 0);
+          const stream = canvas.captureStream(15);
+          const timer = setInterval(() => context.drawImage(image, 0, 0), 100);
+          window.addEventListener('pagehide', () => clearInterval(timer), {once:true});
+          return stream;
+        };
+      }, cardPng.toString('base64'));
+      await page.getByRole('button',{name:'Kamera ile tara'}).click();
+      await page.getByRole('link',{name:'Üyeye ödünç ver'}).waitFor();
+      assert.ok(await page.getByRole('link',{name:'Üyeye ödünç ver'}).isVisible()); checks++;
+    }
+    await member.goto(base+'/panel');
     await member.getByRole('button', { name: 'Menüyü aç', exact:true }).click();
     await member.locator('.logout-button').click();
     await member.waitForURL('**/giris'); checks++;
@@ -181,6 +216,89 @@ const reportPath = path.join(output, 'ui-test-result.json');
     assert.equal(await page.locator('.catalog img').count(),0); checks++;
     await visit('/panel');
     assert.equal(await page.evaluate(() => window.__xss), undefined); checks++;
+    if (auditStage >= 23) {
+      await visit('/analitik');
+      assert.ok(await page.locator('.analytics-bars meter').first().isVisible()); checks++;
+      await page.screenshot({path:path.join(output,'analitik.png'),fullPage:true});
+      await visit('/raporlar');
+      const download = page.waitForEvent('download');
+      await page.getByRole('link',{name:'PDF indir'}).click();
+      assert.match((await download).suggestedFilename(), /\.pdf$/); checks++;
+      await page.screenshot({path:path.join(output,'raporlar.png'),fullPage:true});
+      const python = path.resolve(__dirname,'..','.venv','Scripts','python.exe');
+      const pdf = spawnSync(python,['-c',[
+        'from io import BytesIO',
+        'from reportlab.pdfgen.canvas import Canvas',
+        'import sys',
+        'output = BytesIO()',
+        'document = Canvas(output)',
+        'document.drawString(60,760,"Test page 1")',
+        'document.showPage()',
+        'document.drawString(60,760,"Test page 2")',
+        'document.save()',
+        'sys.stdout.buffer.write(output.getvalue())',
+      ].join('\n')],{windowsHide:true});
+      assert.equal(pdf.status,0,String(pdf.stderr));
+      await visit('/kitaplar/ekle');
+      await page.locator('#book_type').selectOption('ebook');
+      await page.locator('#title').fill('PDF okuyucu denemesi');
+      await page.locator('#author').fill('Deneme yazarı');
+      await page.locator('#media').setInputFiles({name:'deneme.pdf',mimeType:'application/pdf',buffer:pdf.stdout});
+      await page.locator('input[name=rights]').check();
+      await page.getByRole('button',{name:'Kitabı ekle',exact:true}).click();
+      await page.waitForURL('**/kitaplar');
+      await visit('/dijital-kutuphane');
+      await page.locator('.import-card').filter({hasText:'PDF okuyucu denemesi'}).getByRole('link',{name:'Oku',exact:true}).click();
+      await page.waitForURL('**/oku');
+      const saved = page.waitForResponse(response => response.url().endsWith('/ilerleme') && response.status()===204 &&
+        new URLSearchParams(response.request().postData()).get('position') === '2');
+      await page.getByRole('button',{name:'Sonraki',exact:true}).click();
+      await saved;
+      await page.waitForFunction(() => document.querySelector('#pdf-page').src.includes('/sayfa/2') && document.querySelector('#pdf-page').complete);
+      const marked = page.waitForResponse(response => response.url().endsWith('/ayrac') && response.status()===204);
+      await page.getByRole('button',{name:'Sayfayı işaretle'}).click();
+      await marked;
+      await page.waitForFunction(() => document.querySelector('#bookmarks option[value="2"]'));
+      await page.reload();
+      await page.waitForFunction(() => document.querySelector('#page-number').value === '2');
+      assert.equal(await page.locator('#reading-progress').getAttribute('value'),'100'); checks++;
+      await page.screenshot({path:path.join(output,'pdf-okuyucu.png'),fullPage:true});
+      const wav = spawnSync(python,['-c',[
+        'from io import BytesIO',
+        'import sys, wave',
+        'output = BytesIO()',
+        'with wave.open(output, "wb") as sound:',
+        '  sound.setparams((1,2,8000,0,"NONE","not compressed"))',
+        '  sound.writeframes(bytes(32000))',
+        'sys.stdout.buffer.write(output.getvalue())',
+      ].join('\n')],{windowsHide:true});
+      assert.equal(wav.status,0,String(wav.stderr));
+      await visit('/kitaplar/ekle');
+      await page.locator('#book_type').selectOption('audio');
+      await page.locator('#title').fill('Sesli kitap denemesi');
+      await page.locator('#author').fill('Deneme yazarı');
+      await page.locator('#media').setInputFiles({name:'deneme.wav',mimeType:'audio/wav',buffer:wav.stdout});
+      await page.locator('input[name=rights]').check();
+      await page.getByRole('button',{name:'Kitabı ekle',exact:true}).click();
+      await page.waitForURL('**/kitaplar');
+      await visit('/dijital-kutuphane');
+      await page.locator('.import-card').filter({hasText:'Sesli kitap denemesi'}).getByRole('link',{name:'Dinle',exact:true}).click();
+      await page.waitForFunction(() => document.querySelector('#audio-reader')?.readyState > 0);
+      await page.locator('#speed').selectOption('1.5');
+      assert.equal(await page.locator('#audio-reader').evaluate(audio=>audio.playbackRate), 1.5); checks++;
+      await page.locator('#volume').evaluate(control => {
+        control.value = '.5';
+        control.dispatchEvent(new Event('input'));
+      });
+      assert.equal(await page.locator('#audio-reader').evaluate(audio=>audio.volume), .5); checks++;
+      const audioSaved = page.waitForResponse(response => response.url().endsWith('/ilerleme') && response.status()===204 &&
+        Number(new URLSearchParams(response.request().postData()).get('position')) === 1.5);
+      await page.locator('#audio-reader').evaluate(audio => { audio.currentTime = 1.5; });
+      await audioSaved;
+      await page.reload();
+      await page.waitForFunction(() => document.querySelector('#audio-reader')?.currentTime >= 1.49);
+      await page.screenshot({path:path.join(output,'sesli-kitap.png'),fullPage:true}); checks++;
+    }
     await memberContext.close();
     await context.close();
     const noJsContext = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
@@ -191,11 +309,11 @@ const reportPath = path.join(output, 'ui-test-result.json');
     await noJsPage.getByLabel('Parola', { exact:true }).fill('DemoUye!2026');
     await noJsPage.locator('.login-form button[type=submit]').click();
     await noJsPage.waitForURL('**/panel');
-    assert.ok(await noJsPage.locator('#sidebar a').filter({ hasText: 'Kitaplar' }).isVisible()); checks++;
+    assert.ok(await noJsPage.locator('#sidebar').getByRole('link',{name:'Kitaplar',exact:true}).isVisible()); checks++;
     assert.ok(await noJsPage.locator('.chart-data summary').isVisible()); checks++;
     await noJsContext.close();
     assert.deepEqual(failures, [], 'JavaScript veya CSP hatası');
-    const report = { auditStage,status:'passed',checks, javascriptErrors: failures, expectedHttp, browserVersion:browser.version(), finishedAt:new Date().toISOString(), viewports: [1440,768,390], integratedWorkflow: ['borrow','reserve','return','private_notification','mark_read','cancel','stored_xss'], screenshots: ['giris.png','giris-hatasi.png','dashboard-acik.png','dashboard-koyu.png','tasarim-kaliplari.png','dashboard-mobil.png'] };
+    const report = { auditStage,status:'passed',checks, javascriptErrors: failures, expectedHttp, browserVersion:browser.version(), finishedAt:new Date().toISOString(), viewports: [1440,768,390], integratedWorkflow: ['borrow','reserve','return','private_notification','mark_read','cancel','stored_xss'], screenshots: fs.readdirSync(output).filter(name=>name.endsWith('.png')) };
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
     console.log(JSON.stringify(report));
   } catch (error) {

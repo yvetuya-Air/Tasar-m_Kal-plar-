@@ -198,7 +198,9 @@ def test_private_notifications_and_read_badge(app):
         assert '48 saat ayrıldı'.encode() not in stranger.get('/bildirimler').data
         assert stranger.post(f'/bildirimler/{notification_id}/oku',data={'csrf_token':csrf(stranger,'/bildirimler')}).status_code==404
     with app.app_context():
-        assert notification_service.unread_count(2)==0
+        assert notification_service.unread_count(2)==1
+        assert get_db().execute("""SELECT e.kind FROM notification_events e JOIN notifications n ON n.id=e.notification_id
+                                  WHERE n.member_id=1 AND n.is_read=0""").fetchone()['kind']=='penalty'
 
 
 def test_member_cannot_reserve_for_other_member(app):

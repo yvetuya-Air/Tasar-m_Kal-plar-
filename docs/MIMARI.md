@@ -2,7 +2,23 @@
 
 **Ders:** EBLG443 — Tasarım Kalıpları
 
-**Proje:** Kütüphane Yönetim Sistemi · Aşama 13
+**Proje:** Kütüphane Yönetim Sistemi V2.0 · Aşama 23
+
+## V2 bileşenleri
+
+Flask Blueprint’leri rol denetimli HTML ve dosya sunumunu yapar. Kitap, üye, dijital medya, dolaşım, analitik, rapor ve sistem hizmetleri ayrı modüllerdedir. SQLite, dosya BLOB’ları dahil kalıcı durumu saklar. Jinja ve yerel JavaScript, okuyucu, kamera, tema ve gezinme denetimlerini sunar.
+
+| Akış | Uygulama sınırı |
+| --- | --- |
+| Kitap üretme | BookCreator, PhysicalBookCreator, EBookCreator, AudioBookCreator ve tür doğrulamaları |
+| Harici arama | BookDataProvider, iki HTTP istemcisi ve adaptörü, sınırlı önbellek |
+| Dijital erişim | Dijital hizmet, etkin ödünç denetimi, kişisel konum ve ayraç kayıtları |
+| Ödünç ve iade | LoanService, PenaltyCalculator, yapılandırılabilir Strategy, Observer ve SQLite işlemi |
+| Zamanlanmış bakım | refresh-circulation komutu, süreli ayırma ve yinelenmeyen bildirim olayları |
+| Analitik ve dışa aktarma | SQLite sorguları, Jinja grafik tabloları, PDF, XLSX ve CSV üreticileri |
+| Güvenlik ve bakım | Oturum sürümü, giriş sınırı, tek kullanımlık kodlar, günlük ve doğrulanmış yedek |
+
+Şema geçişi mevcut kitap kimliklerini ve ilişkileri korur. Yeni tablolar dijital medya ve kullanıcı konumunu, kişisel listeleri, opak kart kimliklerini, dolaşım politikalarını, süreli ayırmayı, bildirim olaylarını ve hesap güvenliği durumunu saklar. [Güvenlik ve geri yükleme](GUVENLIK.md)
 
 ## 1. Mimari yaklaşım
 

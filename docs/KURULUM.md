@@ -1,12 +1,16 @@
 # Kurulum Kılavuzu
 
+## V2 yükseltmesi
+
+Sunucuyu durdurun, SQLite dosyasının [yedekleme komutuyla](GUVENLIK.md) yedeğini alın ve `init-db` ile `check-db` çalıştırın. Dijital dosyalar yeni yedeklerde SQLite verisiyle birlikte tutulur. Var olan kurulumda `seed-demo` komutunu çalıştırmanız gerekmez.
+
 12. aşamada aynı kurulum sırası yeni `.test-tmp/release-install` ortamı ve temiz kaynak kopyasında tekrar doğrulanmıştır: bağımlılık kurulumu, pip check ve 12 CLI/giriş/sayfa denetimi başarılıdır. [Gerçek kurulum kaydı](audit/setup-stage12.json). İkinci fiziksel bilgisayar ve Linux/macOS üzerinde çalıştırma iddia edilmez. [GitHub komutları ve teslim durumu](GITHUB_YAYINLAMA.md).
 
-**EBLG443 — Tasarım Kalıpları · Kütüphane Yönetim Sistemi · Aşama 11**
+**EBLG443 — Tasarım Kalıpları · Kütüphane Yönetim Sistemi V2.0 · Aşama 23**
 
 ## 1. Sistem gereksinimleri
 
-Python 3.11+, pip, Git ve güncel tarayıcı gerekir. Yerel ortam Windows 11, Python 3.13.2, SQLite 3.45.3'tür. SQLite Python ile gelir; ayrı sunucu/ORM gerekmez. İnternet paket indirme ve Google Books için gereklidir. Node.js/Playwright yalnız isteğe bağlı tarayıcı testinde kullanılır.
+Python 3.11+, pip, Git ve güncel tarayıcı gerekir. SQLite Python ile gelir. PDF ve ses doğrulaması, QR, PDF raporu ve Excel için requirements.txt içindeki bağımlılıkları kurun. İnternet paket kurulumu ve harici katalog aramaları için gerekir. Kamera erişimi için HTTPS veya yerel adres kullanılır. Node.js/Playwright tarayıcı testinde kullanılır.
 
 ## 2. Python ve Git kurulumu
 
@@ -143,6 +147,3 @@ Test verisi `.test-tmp` altındadır; ana veritabanını temizlemek gerekmez. Ge
 | Eski CSS/JS | Ctrl+F5; doğru süreç ve portu kontrol edin. |
 
 [Ana sayfa](../README.md) · [Kullanım](KULLANIM_KILAVUZU.md) · [Mimari](MIMARI.md)
-## V2 yükseltmesi
-
-Sunucuyu durdurun, SQLite dosyasının [yedekleme komutuyla](GUVENLIK.md) yedeğini alın ve `init-db` ile `check-db` çalıştırın. Dijital dosyalar yeni yedeklerde SQLite verisiyle birlikte tutulur. Var olan kurulumda `seed-demo` komutunu çalıştırmanız gerekmez.

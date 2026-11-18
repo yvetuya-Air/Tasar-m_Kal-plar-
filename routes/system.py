@@ -1,6 +1,7 @@
 """Yönetim günlüğü ve yetkili veritabanı yedeği."""
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from shutil import copyfileobj
+from tempfile import SpooledTemporaryFile, TemporaryDirectory
 
 from flask import Blueprint, current_app, render_template, request, send_file
 
@@ -39,15 +40,19 @@ def audit():
 @role_required('admin')
 def backup():
     source = Path(current_app.config['DATABASE']).resolve()
-    directory = TemporaryDirectory(prefix='kys-backup-', dir=source.parent)
+    stream = SpooledTemporaryFile(max_size=8*1024*1024, mode='w+b', dir=source.parent)
     try:
-        path = write_backup(source, Path(directory.name) / 'kutuphane.sqlite3')
-        response = send_file(path, mimetype='application/octet-stream', as_attachment=True,
+        with TemporaryDirectory(prefix='kys-backup-', dir=source.parent) as directory:
+            path = write_backup(source, Path(directory) / 'kutuphane.sqlite3')
+            with path.open('rb') as backup_file:
+                copyfileobj(backup_file, stream)
+        size = stream.tell()
+        stream.seek(0)
+        response = send_file(stream, mimetype='application/octet-stream', as_attachment=True,
                              download_name='kutuphane-yedek.sqlite3')
     except Exception:
-        directory.cleanup()
+        stream.close()
         raise
+    response.content_length = size
     response.cache_control.no_store = True
-    response.direct_passthrough = False
-    response.call_on_close(directory.cleanup)
     return response

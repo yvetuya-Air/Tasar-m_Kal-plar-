@@ -21,7 +21,7 @@ Mermaid kaynakları [diagrams](diagrams) klasöründedir; GitHub kod blokların�
 
 ### Tanım, problem ve kullanım amacı
 
-Factory Method, ürün oluşturma sözleşmesini üst sınıfta tanımlayıp somut ürün kararını alt sınıflara bırakan yaratım kalıbıdır. Projede fiziksel kitap raf konumu, elektronik kitap ise HTTP/HTTPS dosya adresi gerektirir. Bu kuralların HTTP rotalarında somut kurucularla birlikte dağılması, tür ekleme ve doğrulama değişikliklerini zorlaştırır. Amaç kitap üretimini ortak hazırlama akışından ve SQL yazımından ayırmaktır.
+Factory Method, ürün oluşturma sözleşmesini üst sınıfta tanımlayıp somut ürün kararını alt sınıflara bırakan yaratım kalıbıdır. Fiziksel kitap raf konumu, elektronik kitap korunmuş PDF veya geçerli harici adres, sesli kitap doğrulanmış ses dosyası gerektirir. Kitap üretimi, ortak hazırlama akışı ve SQL yazımı ayrı sorumluluklardır.
 
 ### Çözüm ve sınıf sorumlulukları
 
@@ -32,6 +32,7 @@ Factory Method, ürün oluşturma sözleşmesini üst sınıfta tanımlayıp som
 | EBook | Somut ürün; güvenli HTTP/HTTPS dosya adresi ve boş raf şartını doğrular |
 | BookCreator | Soyut oluşturucu; create_book soyut metodu, prepare_book ortak akışı |
 | PhysicalBookCreator | create_book metodunu PhysicalBook üretecek biçimde uygular |
+| AudioBook / AudioBookCreator | Sesli kitabı oluşturur ve uygulama içi ses kaynağını gerektirir |
 | EBookCreator | create_book metodunu EBook üretecek biçimde uygular |
 
 `BookCreator.prepare_book()` dinamik olarak `self.create_book()` çağırır, sonra ürünün doğrulamasını yürütür. Bu nedenle yapı yalnız bir if/switch tabanlı basit fabrika değildir. `CREATORS` sözlüğü sadece somut oluşturucu seçer; Factory Method davranışı alt sınıfların override ettiği metottadır. `Book.from_row()` ise mevcut SQL satırını uygun ürünle eşler; yeni kitap oluşturma iş akışının yerine geçmez.

@@ -11,7 +11,8 @@ bp = Blueprint('member_portal', __name__)
 @role_required('member')
 def my_books():
     return render_template('member_shelf.html', title='Kitaplarım',
-                           items=portal.recommendations(g.user.id), recommendations=True)
+                           items=portal.borrowed_books(g.user.id),
+                           suggested=portal.recommendations(g.user.id))
 
 
 @bp.get('/favorilerim', defaults={'name': 'favorilerim'})

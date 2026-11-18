@@ -376,7 +376,7 @@ with app.app_context():
             'penalty_cents':db.execute('SELECT penalty_cents FROM loans').fetchone()[0],
             'returned_on':db.execute('SELECT returned_on FROM loans').fetchone()[0],
             'reservation':db.execute('SELECT status FROM reservations').fetchone()[0],
-            'is_read':db.execute('SELECT is_read FROM notifications').fetchone()[0]}
+            'is_read':db.execute('SELECT is_read FROM notifications WHERE reservation_id IS NOT NULL').fetchone()[0]}
 client=app.test_client()
 token=re.search(rb'name="csrf_token" value="([^"]+)"',client.get('/giris').data).group(1).decode()
 assert client.post('/giris',data={'csrf_token':token,'username':'flow_waiting','password':'FlowMember!2026'}).status_code==302

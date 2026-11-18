@@ -2,7 +2,7 @@
 
 **Ders:** EBLG443 — Tasarım Kalıpları
 
-**Belge sürümü:** V2.0 geliştirme · Aşama 13 · 18 Kasım 2026
+**Belge sürümü:** V2.0 geliştirme · Aşama 23 · 18 Kasım 2026
 
 **Hedef depo:** Kutuphane-Yonetim-Sistemi
 
@@ -17,16 +17,18 @@ Kütüphane Yönetim Sistemi, kitap koleksiyonu ile üye, ödünç, iade ve reze
 ## Projenin kapsamı ve sistem özellikleri
 
 - Yönetici ve Üye rolleri; parola özeti, süreli oturum, sunucu tarafı yetkilendirme ve CSRF koruması.
-- Fiziksel ve elektronik kitap ekleme, düzenleme, arama; geçmişi olmayan kitabı silme.
+- Fiziksel, elektronik ve sesli kitaplar. Yetkili PDF/MP3/WAV yükleme, okuyucu, konum ve ayraçlar.
 - Üye ve yönetici için **Kitap Keşfet** sayfası. Google Books ve Open Library ile sayfalı başlık, yazar ve ISBN araması, otomatik kaynak geçişi, ayrıntılı önizleme ve yöneticiye özel içe aktarma. [Harici katalog kılavuzu](docs/ADAPTER.md)
 - Üye ekleme, düzenleme, pasifleştirme, etkinleştirme ve son 50 ödüncün geçmişi; isteğe bağlı bağlı Üye hesabı.
 - Stok ve kronolojik rezervasyon sırası denetimli ödünç verme; atomik iade ve üyelik türüne göre ceza.
-- Kullanılamayan kitap için rezervasyon, iptal ve kişisel uygulama içi bildirimler.
-- SQLite kaynaklı, role göre kapsamı değişen panel; son altı aylık ödünç/iade grafiği ve koleksiyon dağılımı.
+- Kişisel favoriler, okuma listesi, geçmiş, gelişmiş katalog filtreleri, profil ve QR kodlu üyelik kartı.
+- Süreli rezervasyon, yenileme, ceza politikaları, üye bildirimleri ve zamanlanabilir görev.
+- SQLite kaynaklı yönetici analitiği, sekiz rapor, PDF/Excel/CSV ve yazdırma.
 - Türkçe, duyarlı arayüz; açık/koyu/sistem teması ve tarayıcıda saklanan yoğunluk tercihi.
-- Dört kalıbın UML, gerçek kaynak kod ve veri yazmayan eğitim gösterimleri.
+- Dört kalıbın UML ve gerçek sınıflarla çalışan yalıtılmış eğitim gösterimleri.
+- Giriş sınırlaması, tek kullanımlık sıfırlama, işlem günlüğü ve SQLite yedekleme/geri yükleme.
 
-E-posta/SMS, ödeme/tahsilat, herkese açık kayıt, parola sıfırlama, dosya yükleme ve kategori yönetim ekranı uygulanmamıştır. E-kitap adresi kaydedilir; dosya sunucu tarafından indirilmez. Gösterim verileri etiketlenir; panelde sabit sahte sayılar kullanılmaz.
+Parola sıfırlama kodunu kimlik doğrulaması sonrası işletici verir. Bildirimler uygulama içindedir. Gösterim kayıtları örnek olarak etiketlenir. [Kurulum](docs/KURULUM.md) · [Kullanım](docs/KULLANIM_KILAVUZU.md) · [Güvenlik ve yedekleme](docs/GUVENLIK.md) · [Değişiklikler](CHANGELOG.md)
 
 ## Kullanılan teknolojiler
 
@@ -47,10 +49,10 @@ E-posta/SMS, ödeme/tahsilat, herkese açık kayıt, parola sıfırlama, dosya y
 
 | Kalıp | Tür | Gerçek iş sorumluluğu |
 | --- | --- | --- |
-| Factory Method | Yaratımsal | BookCreator alt sınıflarının PhysicalBook/EBook üretmesi |
+| Factory Method | Yaratımsal | BookCreator alt sınıflarının PhysicalBook, EBook ve AudioBook üretmesi |
 | Adapter | Yapısal | Google Books ve Open Library verisini BookDataProvider üzerinden iç biçime uyarlama |
-| Strategy | Davranışsal | Öğrenci 2, öğretmen 1, normal üye 5 TL/gün cezası |
-| Observer | Davranışsal | Kullanılabilir kitap için rezervasyon sahiplerine tekil bildirim |
+| Strategy | Davranışsal | Üye türüne göre başlangıç tarifeleri ve yönetici tarafından ayarlanabilen ceza politikası |
+| Observer | Davranışsal | Süreli ayırma ve üye olayları için yinelenmeyen bildirim |
 
 [Sınıflar, kaynak kod örnekleri, UML ve testler](docs/TASARIM_KALIPLARI.md).
 
@@ -114,15 +116,15 @@ Canlı Open Library ISBN araması ve kitap ayrıntısı doğrulandı. Aşama 13 
 
 Görüntüler 18 Kasım 2026 yerel tarihindeki **12. aşama** gerçek otomatik tarayıcı çalışmasından alınmıştır. Ayrı gösterim veritabanı kullanılmıştır; kişisel kullanıcı verisi içermez. Sayılar çekim anına aittir.
 
-![Açık temada yönetici paneli](docs/screenshots/stage12/dashboard-acik.png)
+![Açık temada yönetici paneli](docs/screenshots/stage23/dashboard-acik.png)
 
-![Koyu temada yönetici paneli](docs/screenshots/stage12/dashboard-koyu.png)
+![Koyu temada yönetici paneli](docs/screenshots/stage23/dashboard-koyu.png)
 
 | Giriş ekranı | Mobil panel |
 | --- | --- |
-| ![Giriş](docs/screenshots/stage12/giris.png) | ![390 piksel mobil görünüm](docs/screenshots/stage12/dashboard-mobil.png) |
+| ![Giriş](docs/screenshots/stage23/giris.png) | ![390 piksel mobil görünüm](docs/screenshots/stage23/dashboard-mobil.png) |
 
-[Giriş hata mesajı](docs/screenshots/stage12/giris-hatasi.png) · [Tasarım kalıpları ekranının Factory Method bölümü](docs/screenshots/stage12/tasarim-kaliplari.png) · [Tarayıcı kanıtı](docs/screenshots/stage12/ui-test-result.json).
+[Koyu panel](docs/screenshots/stage23/dashboard-koyu.png) · [Mobil PDF okuyucu](docs/screenshots/stage23/pdf-okuyucu.png) · [Üye kartı](docs/screenshots/stage23/uye-karti.png) · [Aşama 23 tarayıcı kaydı](docs/screenshots/stage23/ui-test-result.json) · [V2 denetimi ve dosya listesi](docs/V2_DENETIM.md)
 
 ## Teknik belgeler ve yayın sınırı
 

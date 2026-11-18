@@ -8,6 +8,8 @@ from xml.sax.saxutils import escape
 
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
+from openpyxl.drawing.image import Image as SpreadsheetImage
+from PIL import Image, ImageDraw
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle
@@ -96,6 +98,14 @@ def csv_export(report):
 def xlsx_export(report):
     workbook = Workbook(write_only=True)
     sheet = workbook.create_sheet('Rapor')
+    logo = Image.new('RGB', (48, 40), '#14B8A6')
+    ink = ImageDraw.Draw(logo)
+    ink.line([(8, 10), (24, 15), (40, 10), (40, 28), (24, 33), (8, 28), (8, 10)], fill='white', width=2)
+    ink.line([(24, 15), (24, 33)], fill='white', width=2)
+    logo_bytes = BytesIO()
+    logo.save(logo_bytes, format='PNG')
+    logo_bytes.seek(0)
+    sheet.add_image(SpreadsheetImage(logo_bytes), 'G1')
     for row in output_rows(report):
         cells = []
         for value in row:

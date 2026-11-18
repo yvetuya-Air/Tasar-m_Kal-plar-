@@ -72,6 +72,7 @@ def create_app(test_config=None):
     @app.errorhandler(404)
     @app.errorhandler(405)
     @app.errorhandler(413)
+    @app.errorhandler(422)
     @app.errorhandler(500)
     def error_page(error):
         return render_template('error.html', code=error.code), error.code

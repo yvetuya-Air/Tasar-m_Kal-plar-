@@ -4,6 +4,7 @@ from pathlib import Path
 from database import get_db
 from services.backups import restore_backup, write_backup
 from test_adapter import app, csrf, login
+from test_digital import upload, wav_bytes
 
 
 def test_rate_limits_and_redacts_credentials(app):
@@ -33,6 +34,8 @@ def test_backup_roundtrip_and_access(app):
     expected = Path(app.config['DATABASE'])
     stored = expected.with_name('verified.sqlite3')
     admin = login(app)
+    sample = wav_bytes()
+    assert upload(admin, 'yedek.wav', sample, 'audio').status_code == 302
     downloaded = admin.get('/ayarlar/yedek')
     assert downloaded.data.startswith(b'SQLite format 3')
     downloaded.close()
@@ -42,5 +45,7 @@ def test_backup_roundtrip_and_access(app):
         db.execute("UPDATE books SET title='Değişiklik' WHERE id=1")
     previous = restore_backup(expected, stored)
     assert previous.is_file()
+    assert admin.get('/panel').status_code == 302
     with app.app_context():
         assert get_db().execute('SELECT title FROM books WHERE id=1').fetchone()[0] != 'Değişiklik'
+        assert get_db().execute('SELECT content FROM book_media').fetchone()[0] == sample

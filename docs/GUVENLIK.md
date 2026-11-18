@@ -23,4 +23,4 @@ Yüklenmiş dijital içerik SQLite içindedir. Yedek, kayıtları ve yüklenen d
 .\.venv\Scripts\python.exe -m flask --app app:create_app restore-db instance/yedek.sqlite3
 ```
 
-Geri yükleme için uygulamayı durdurun, aynı şemaya sahip güvenilir bir yedek seçin ve komutun onayını verin. İşlem bütünlük ile yabancı anahtarları denetler ve mevcut veritabanının önceki bir kopyasını otomatik olarak bırakır. Geri yükleme prova ve testleri bağımsız veritabanlarında yapılmalıdır.
+Geri yükleme için uygulamayı durdurun, aynı şemaya sahip güvenilir bir yedek seçin ve komutun onayını verin. İşlem bütünlük ile yabancı anahtarları denetler ve mevcut veritabanının önceki bir kopyasını otomatik olarak bırakır. Geri yüklemeden sonra tüm oturumlar ve kullanılmamış sıfırlama kodları iptal edilir. Geri yükleme prova ve testleri bağımsız veritabanlarında yapılmalıdır.

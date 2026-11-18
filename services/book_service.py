@@ -94,6 +94,15 @@ def save_book(form, user_id, book_id=None, media=None):
                     raise BookValidationError('Bu ISBN zaten kayıtlı. Aynı ISBN-10/ISBN-13 baskısı tekrar eklenemez.')
             if existing and existing.book_type != book.book_type and has_history(db, existing.id):
                 raise BookValidationError('Ödünç veya rezervasyon geçmişi olan kitabın türü değiştirilemez.')
+            if existing and book.total_copies < existing.total_copies:
+                committed = db.execute(
+                    """SELECT (SELECT count(*) FROM loans WHERE book_id=? AND returned_on IS NULL) +
+                       (SELECT count(*) FROM reservation_holds h JOIN reservations r ON r.id=h.reservation_id
+                        WHERE r.book_id=? AND r.status='notified' AND h.expires_at>CURRENT_TIMESTAMP)""",
+                    (existing.id, existing.id),
+                ).fetchone()[0]
+                if book.total_copies < committed:
+                    raise BookValidationError('Adet etkin ödünç ve ayrılmış kopya toplamından az olamaz.')
             values = (book.title,book.author,book.isbn,book.category_id,book.book_type,book.total_copies,book.shelf_location,book.file_url)
             values += (book.cover_url, book.description, book.publisher, book.publication_year, book.language, book.managed_media)
             if existing:
