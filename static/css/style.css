@@ -73,3 +73,4 @@ button[aria-busy=true]::after { content:''; width:12px; height:12px; border:2px 
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.001ms!important; scroll-behavior:auto!important; transition-duration:.001ms!important; } }
 @media print { .toast-stack { display:none; } }
 .reader-controls input[type=range] { width:min(100%, 175px); accent-color:var(--accent); }
+.pdf-readable-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; max-width:75ch; }

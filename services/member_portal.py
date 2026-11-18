@@ -77,8 +77,10 @@ def reading_history(user_id):
 
 def borrowed_books(user_id):
     return get_db().execute(
-        '''SELECT b.id,b.title,b.author,b.cover_url,b.managed_media,l.due_on FROM loans l
+        '''SELECT b.id,b.title,b.author,b.cover_url,b.managed_media,l.due_on,d.page_count,p.position FROM loans l
            JOIN books b ON b.id=l.book_id JOIN members m ON m.id=l.member_id
+           LEFT JOIN book_media d ON d.book_id=b.id
+           LEFT JOIN reading_progress p ON p.book_id=b.id AND p.user_id=m.user_id
            WHERE m.user_id=? AND l.returned_on IS NULL ORDER BY l.due_on,b.id''', (user_id,),
     ).fetchall()
 

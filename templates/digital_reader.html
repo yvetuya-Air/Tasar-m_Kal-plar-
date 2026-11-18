@@ -7,6 +7,34 @@
          data-position="{{ position }}" data-progress="{{ url_for('digital.progress', book_id=book.id) }}">
   {% if info.page_count %}
   <div class="reader-controls">
+    {% if text_view.enabled %}<a class="button secondary-button" href="{{ url_for('digital.reader',book_id=book.id) }}">Sayfa görüntüsüne dön</a>
+    {% else %}<a class="button secondary-button" href="{{ url_for('digital.reader',book_id=book.id,mode='text') }}">Metin görünümü</a>{% endif %}
+    <form class="search-controls" method="get" action="{{ url_for('digital.reader',book_id=book.id) }}">
+      <input type="hidden" name="mode" value="text">
+      <label for="pdf-query">PDF'de ara</label><input id="pdf-query" type="search" name="q" maxlength="100" value="{{ text_view.query }}" required>
+      <button class="button secondary-button" type="submit">Ara</button>
+    </form>
+  </div>
+  {% endif %}
+  {% if text_view.enabled %}
+  {% if text_view.query %}<section aria-labelledby="pdf-results">
+    <h2 id="pdf-results">Arama sonuçları</h2>
+    {% if text_view.matches %}<ul class="reader-controls">{% for match in text_view.matches %}
+      <li><a href="{{ url_for('digital.reader',book_id=book.id,mode='text',page=match,q=text_view.query) }}#pdf-text">Sayfa {{ match }}</a></li>
+    {% endfor %}</ul>{% if text_view.truncated %}<p>İlk 30 eşleşen sayfa gösteriliyor.</p>{% endif %}
+    {% else %}<p>Eşleşme bulunamadı.</p>{% endif %}
+  </section>{% endif %}
+  <nav class="reader-controls" aria-label="PDF sayfaları">
+    {% if position > 1 %}<a class="button secondary-button" href="{{ url_for('digital.reader',book_id=book.id,mode='text',page=position-1,q=text_view.query) }}#pdf-text">Önceki sayfa</a>{% endif %}
+    {% if position < info.page_count %}<a class="button secondary-button" href="{{ url_for('digital.reader',book_id=book.id,mode='text',page=position+1,q=text_view.query) }}#pdf-text">Sonraki sayfa</a>{% endif %}
+  </nav>
+  <article id="pdf-text" tabindex="-1" data-pages="{{ info.page_count }}">
+    <h2>Sayfa {{ position }} / {{ info.page_count }}</h2>
+    {% if text_view.text %}<div class="pdf-readable-text">{{ text_view.text }}</div>
+    {% else %}<p>Bu sayfada seçilebilir metin bulunamadı. Taranmış sayfayı görüntü kipinde açabilirsiniz.</p>{% endif %}
+  </article>
+  {% elif info.page_count %}
+  <div class="reader-controls">
     <button class="button secondary-button" id="previous" type="button">Önceki</button>
     <label for="page-number">Sayfa</label><input type="number" id="page-number" min="1" max="{{ info.page_count }}" value="{{ position|int }}">
     <span>/ {{ info.page_count }}</span>

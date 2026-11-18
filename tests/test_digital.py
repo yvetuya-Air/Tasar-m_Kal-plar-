@@ -100,3 +100,27 @@ def test_seed_repairs_legacy_demo_link_without_replacing_book(app):
     assert b'example.invalid/demo.pdf' not in client.get('/dijital-kutuphane').data
     assert client.get('/dijital-kutuphane/2/sayfa/1').data.startswith(b'\xff\xd8')
     assert client.get('/dijital-kutuphane/2/sayfa/2').data.startswith(b'\xff\xd8')
+
+
+def test_demo_member_can_resume_search_and_loses_access_after_return(app):
+    runner = app.test_cli_runner()
+    first = runner.invoke(args=['demo-reading'])
+    second = runner.invoke(args=['demo-reading'])
+    assert first.exit_code == second.exit_code == 0 and first.output == second.output
+    member = login(app, 'member')
+    admin = login(app)
+    reader = '/dijital-kutuphane/2/oku'
+    token = csrf(member, reader)
+    assert member.post('/dijital-kutuphane/2/ilerleme', data={'csrf_token': token, 'position': '2'}).status_code == 204
+    assert member.post('/dijital-kutuphane/2/ayrac', data={'csrf_token': token, 'page': '2', 'marked': 'yes'}).status_code == 204
+    assert 'Kaldığın yerden devam et'.encode() in member.get('/kitaplarim').data
+    assert b'data-position="2.0"' in member.get(reader).data
+    result = member.get(reader, query_string={'mode': 'text', 'q': 'belgesi - sayfa 2'})
+    assert result.status_code == 200 and b'Deneme PDF belgesi - Sayfa 2' in result.data
+    assert b'page=2' in result.data and b'page=1' in result.data
+    loan = int(first.output.strip().rsplit('#', 1)[1])
+    return_url = f'/odunc/{loan}/iade'
+    assert admin.post(return_url, data={'csrf_token': csrf(admin, return_url)}).status_code == 302
+    assert member.get(reader + '?mode=text&q=Deneme').status_code == 403
+    assert member.get('/dijital-kutuphane/2/sayfa/2').status_code == 403
+    assert member.post('/dijital-kutuphane/2/ilerleme', data={'csrf_token': token, 'position': '2'}).status_code == 403

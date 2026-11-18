@@ -11,7 +11,7 @@ import pypdfium2 as pdfium
 from mutagen import MutagenError
 from mutagen.mp3 import MP3
 
-from database import get_db
+from database import get_db, turkish_fold
 
 MEDIA_LIMIT = 32 * 1024 * 1024
 PDF_LOCK = Lock()
@@ -85,6 +85,25 @@ def pdf_page(content, number, zoom):
             bitmap.to_pil().convert('RGB').save(output, format='JPEG', quality=88)
     output.seek(0)
     return output
+
+
+def pdf_readable_text(content, number, query=''):
+    def extract(document, index):
+        with closing(document[index]) as page, closing(page.get_textpage()) as text_page:
+            return text_page.get_text_bounded().replace('\r\n', '\n').strip()
+
+    with PDF_LOCK, pdfium.PdfDocument(content) as document:
+        current = extract(document, number - 1)
+        matches = []
+        if query:
+            needle = turkish_fold(' '.join(query.split()))
+            for index in range(len(document)):
+                page_text = current if index == number - 1 else extract(document, index)
+                if needle in turkish_fold(' '.join(page_text.split())):
+                    matches.append(index + 1)
+                    if len(matches) >= 31:
+                        break
+    return current, matches[:30], len(matches) > 30
 
 
 def reading_state(user_id, book_id):

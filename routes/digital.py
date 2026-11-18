@@ -34,8 +34,22 @@ def authorized_media(book_id):
 def reader(book_id):
     info = authorized_media(book_id)
     position, bookmarks = media.reading_state(g.user.id, book_id)
+    text_mode = bool(info['page_count']) and request.args.get('mode') == 'text'
+    text = query = ''
+    matches = []
+    truncated = False
+    if text_mode:
+        query = request.args.get('q', '').strip()
+        position = request.args.get('page', int(position or 1), type=int)
+        if len(query) > 100 or not 1 <= position <= info['page_count']:
+            abort(400)
+        try:
+            text, matches, truncated = media.pdf_readable_text(media.media_bytes(book_id), position, query)
+        except (ValueError, RuntimeError, media.pdfium.PdfiumError):
+            abort(422)
+    view = {'enabled': text_mode, 'text': text, 'query': query, 'matches': matches, 'truncated': truncated}
     return render_template('digital_reader.html', book=get_book(book_id), info=info,
-                           position=position or (1 if info['page_count'] else 0), bookmarks=bookmarks)
+                           position=position or (1 if info['page_count'] else 0), bookmarks=bookmarks, text_view=view)
 
 
 @bp.get('/<int:book_id>/sayfa/<int:page>')

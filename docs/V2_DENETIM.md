@@ -50,7 +50,7 @@ Dağıtım hakkı yükleme sırasında yönetici tarafından doğrulanır. Kamer
 
 - Google Books canlı sorgusu Aşama 13 sırasında kota yanıtı verdi. Open Library’ye canlı geçiş doğrulandı.
 - Kamera akışı ve QR çözümü Chromium’da oluşturulan video akışıyla sınandı. Fiziksel kamera, Firefox, Safari ve ekran okuyucuyla ayrı deneme yürütülmedi.
-- PDF okuyucusu sayfa görüntüleri üretir. Görüntüdeki metin seçimi ve metin arama işlevi sunulmaz.
+- PDF okuyucusunda görsel ve seçilebilir metin görünümleri bulunur. Arama, gömülü metni kullanır. Taranmış görüntülerde OCR yapılmaz.
 - PDF, MP3 ve PCM WAV yüklemeleri 32 MB ile sınırlıdır. Tarayıcı ses desteği ayrıca kullanılan biçime bağlıdır.
 
 [Kurulum ve geçiş](KURULUM.md) · [Kullanım kılavuzu](KULLANIM_KILAVUZU.md) · [Güvenlik](GUVENLIK.md) · [Test raporu](TEST.md)

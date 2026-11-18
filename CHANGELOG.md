@@ -2,6 +2,7 @@
 
 ## V2.0 geliştirme
 
+- Üye rafından okuma ve dinlemeye devam etme, seçilebilir PDF metni ve PDF araması eklendi. `demo-reading` komutu demo üyesine PDF ödüncü hazırlar.
 - Gösterim koleksiyonundaki örnek e-kitap yerel, iki sayfalı bir PDF ile açılır. `seed-demo` eski örnek bağlantısını da günceller.
 - Aşama 23 — Regresyon ve tarayıcı denetimi, veri geçişi doğrulaması ve güvenlik düzeltmeleri.
 - Aşama 22 — Üç kitap oluşturucusu, iki kaynaklı JSON karşılaştırması ve yalıtılmış Observer senaryosu.

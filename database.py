@@ -138,6 +138,15 @@ def init_app(app):
         init_db()
         echo_tr('Veritabanı hazırlandı; mevcut kayıtlar korundu.')
 
+    @app.cli.command('demo-reading')
+    def demo_reading_command():
+        from services.demo_accounts import prepare_demo_reading
+        try:
+            loan = prepare_demo_reading(get_db())
+        except ValueError as error:
+            raise click.ClickException(str(error)) from error
+        echo_tr(f'Gösterim PDF ödüncü hazır: #{loan}')
+
     @app.cli.command('seed-demo')
     def seed_command():
         from seed import seed_demo

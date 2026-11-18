@@ -19,7 +19,12 @@
     meter.textContent = '%' + meter.value;
   }
   const image = document.getElementById('pdf-page');
-  if (image) {
+  const readable = document.getElementById('pdf-text');
+  if (readable) {
+    const position = Number(reader.dataset.position);
+    showProgress(position, Number(readable.dataset.pages));
+    post(reader.dataset.progress, {position});
+  } else if (image) {
     const field = document.getElementById('page-number');
     const zoom = document.getElementById('zoom');
     const bookmark = document.getElementById('bookmark');
