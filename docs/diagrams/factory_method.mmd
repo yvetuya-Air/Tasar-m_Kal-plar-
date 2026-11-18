@@ -35,10 +35,19 @@ classDiagram
     class EBookCreator {
         +create_book(data)
     }
+    class AudioBook {
+        +validate_details()
+    }
+    class AudioBookCreator {
+        +create_book(data)
+    }
     Book <|-- PhysicalBook
     Book <|-- EBook
+    Book <|-- AudioBook
     BookCreator <|-- PhysicalBookCreator
     BookCreator <|-- EBookCreator
+    BookCreator <|-- AudioBookCreator
     BookCreator ..> Book : ürün sözleşmesi
     PhysicalBookCreator ..> PhysicalBook : oluşturur
     EBookCreator ..> EBook : oluşturur
+    AudioBookCreator ..> AudioBook : oluşturur

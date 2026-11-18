@@ -2,7 +2,9 @@
 
 **Ders:** EBLG443 — Tasarım Kalıpları
 
-**Proje:** Kütüphane Yönetim Sistemi · Aşama 13
+**Proje:** Kütüphane Yönetim Sistemi V2.0 · Aşama 22
+
+Eğitim paneli üç gerçek kitap oluşturucusunu çalıştırır. Adapter iki farklı sağlayıcı biçimindeki örnek JSON’u ortak modele dönüştürür. Strategy gecikme günü ve üye türü seçimine göre üç stratejiyi karşılaştırır. Observer rezervasyon, gerçek iade hizmeti ve otomatik bildirimi yalıtılmış bellek veritabanında çalıştırır. [Factory Method UML](diagrams/factory_method.mmd) · [Adapter UML](diagrams/adapter.mmd)
 
 ## İnceleme yöntemi
 

@@ -1,13 +1,17 @@
 """Gerçek sınıfları açıklayan, eğitim örnekleri açıkça etiketli kalıp sayfası."""
 from datetime import timedelta
+from dataclasses import asdict
 import inspect
-from flask import Blueprint,render_template,request,abort
+import sqlite3
+from flask import Blueprint,render_template,request,abort,current_app,g
 from security import login_required
-from database import get_db
-from models.book import Book
-from services.loan_service import today
+from database import get_db, init_db
+from services.loan_service import today, return_loan
+from services.reservation_service import create_reservation
 from patterns.factory_method import BookCreator,CREATORS
 from patterns.adapter import GoogleBooksAdapter,GoogleBooksAPI
+from patterns.open_library_adapter import OpenLibraryAdapter
+from services.open_library_api import OpenLibraryAPI
 from patterns.strategy import PenaltyCalculator,StudentPenalty,TeacherPenalty,StandardPenalty
 from patterns.observer import Observer,BookAvailabilitySubject
 
@@ -16,18 +20,18 @@ bp=Blueprint('design_patterns',__name__)
 PATTERNS=[
     {'id':'factory','name':'Factory Method','category':'Yaratımsal','icon':'book',
      'definition':'Bir ürünün oluşturulmasını soyut bir metotla tanımlar; somut ürünü alt sınıflar seçer.',
-     'problem':'Fiziksel kitap raf konumu, elektronik kitap dosya adresi ister. Rotaların her somut kurucuya bağlanması değişiklik maliyetini artırır.',
+     'problem':'Fiziksel kitap raf konumu, elektronik ve sesli kitap ise uygun dijital kaynak ister. Ürünlerin doğrulama kuralları farklıdır.',
      'solution':'BookCreator.prepare_book(), alt sınıfın create_book() metodunu çağırır; dönen Book kendi türe özgü alanlarını doğrular.',
      'usage':'Kitap ekleme ve düzenlemede hizmet bir oluşturucu seçer; ürün doğrulanıp aynı işlemde SQLite’a yazılır.',
      'advantages':['Tür oluşturma mantığı HTTP ve SQL’den ayrılır.','Yeni oluşturucu ortak hazırlama akışını değiştirmez.'],
-     'disadvantages':['İki tür için ek sınıflar gerekir.','Yeni türde SQL kısıtları ve arayüz seçenekleri de genişletilir.'],
-     'classes':'Book · PhysicalBook · EBook · BookCreator · PhysicalBookCreator · EBookCreator',
+     'disadvantages':['Her yeni tür bir ürün ve oluşturucu sınıfı gerektirir.','SQL kısıtları ve arayüz seçenekleri de genişletilir.'],
+     'classes':'Book · PhysicalBook · EBook · AudioBook · BookCreator · PhysicalBookCreator · EBookCreator · AudioBookCreator',
      'file':'patterns/factory_method.py','source':BookCreator,'diagram':'uml-factory.svg'},
     {'id':'adapter','name':'Adapter','category':'Yapısal','icon':'loans',
      'definition':'Uyumsuz bir dış arayüzü, istemcinin beklediği ortak sözleşmeye dönüştürür.',
      'problem':'Google Books cilt verisi, Open Library eser ve baskı verisi döndürür. Uygulama ortak kitap alanlarını bekler.',
      'solution':'GoogleBooksAdapter ve OpenLibraryAdapter, BookDataProvider sözleşmesine uyar ve kendi HTTP istemcisinin verisini BookImportData biçimine dönüştürür.',
-     'usage':'Gerçek Google araması ve seçilen kitap önizlemesi adaptörden geçer; düzeltilen form Factory Method ile kaydedilir.',
+     'usage':'Kitap Keşfet araması ve kitap ayrıntısı adaptörlerden geçer. İçe aktarma formu Factory Method ile kaydedilir.',
      'advantages':['Dış JSON biçimi uygulamaya yayılmaz.','Eksik alan ve güvenli kapak dönüşümü tek yerde yönetilir.'],
      'disadvantages':['Dış API şeması değişince adaptör güncellenir.','Google erişimi ve kota uygulamanın kontrolünde değildir.'],
      'classes':'BookDataProvider · GoogleBooksAPI · GoogleBooksAdapter · OpenLibraryAPI · OpenLibraryAdapter · BookImportData',
@@ -58,6 +62,30 @@ def page(result=None,error=None):
     return render_template('design_patterns.html',patterns=patterns,result=result,error=error)
 
 
+def isolated_circulation_demo():
+    with current_app.app_context():
+        g.db = sqlite3.connect(':memory:')
+        g.db.row_factory = sqlite3.Row
+        g.db.execute('PRAGMA foreign_keys=ON')
+        init_db()
+        db = get_db()
+        with db:
+            db.execute("INSERT INTO members(full_name,email,member_type) VALUES('Okuyucu','okur@example.test','student')")
+            db.execute("INSERT INTO members(full_name,email,member_type) VALUES('Bekleyen','bekleyen@example.test','teacher')")
+            db.execute("INSERT INTO books(title,author,book_type,shelf_location) VALUES('Eğitim kitabı','Örnek','physical','E-01')")
+            now = today().isoformat()
+            db.execute('INSERT INTO loans(book_id,member_id,borrowed_on,due_on) VALUES(1,1,?,?)', (now, now))
+        reservation = create_reservation(1, 2, None)
+        return_loan(1, None)
+        message = db.execute('SELECT message FROM notifications WHERE reservation_id=?', (reservation,)).fetchone()['message']
+        return [
+            f'Rezervasyon #{reservation} bekleme sırasına eklendi.',
+            'İade alındı. Konu: BookAvailabilitySubject, gözlemci: MemberObserver.',
+            f'Otomatik bildirim: {message}',
+            'İşlemler yalıtılmış bellek veritabanında gerçekleşti.',
+        ]
+
+
 @bp.get('/tasarim-kaliplari')
 @login_required
 def index():
@@ -74,21 +102,29 @@ def demo(pattern_id):
             kind=request.form.get('book_type','physical')
             if kind not in CREATORS:
                 raise ValueError('Geçerli kitap türü seçin.')
-            row=get_db().execute('SELECT * FROM books WHERE book_type=? ORDER BY id LIMIT 1',(kind,)).fetchone()
-            if row is None:
-                raise ValueError('Bu tür için katalogda kitap yok. Önce Kitaplar bölümünden gerçek kayıt ekleyin.')
-            source=Book.from_row(row)
-            book=CREATORS[kind]().prepare_book(id=None,title=source.title,author=source.author,isbn=source.isbn,category_id=source.category_id,total_copies=source.total_copies,created_at='',
-                                             shelf_location=source.shelf_location,file_url=source.file_url)
-            result={'id':pattern_id,'lines':[f'Kaynak katalog kaydı: {source.title}',f'Oluşturucu: {CREATORS[kind].__name__}',f'Ürün: {type(book).__name__}',f'Tür: {book.type_label}','Ürüne özgü doğrulama başarılı; yeni kayıt oluşturulmadı.']}
+            book=CREATORS[kind]().prepare_book(
+                id=None, title='Eğitim kitabı', author='Örnek yazar', isbn=None, category_id=None,
+                total_copies=1, created_at='', shelf_location='E-01' if kind=='physical' else None,
+                file_url=None, managed_media=kind!='physical',
+            )
+            result={'id':pattern_id,'lines':[f'Oluşturucu: {CREATORS[kind].__name__}',f'Ürün: {type(book).__name__}',f'Tür: {book.type_label}','Ürüne özgü doğrulama başarılı; yeni kayıt oluşturulmadı.']}
         elif pattern_id=='adapter':
             row=get_db().execute('SELECT * FROM books ORDER BY id LIMIT 1').fetchone()
             if row is None:
-                raise ValueError('Katalogda kitap yok; önce gerçek bir kayıt ekleyin.')
+                row={'id':1,'title':'Eğitim kitabı','author':'Örnek yazar','isbn':None}
+            provider = request.form.get('provider', 'google')
             identifiers=[{'type':'ISBN_13' if len(row['isbn'])==13 else 'ISBN_10','identifier':row['isbn']}] if row['isbn'] else []
-            external={'id':str(row['id']),'volumeInfo':{'title':row['title'],'authors':[row['author']],'industryIdentifiers':identifiers}}
-            draft=GoogleBooksAdapter(GoogleBooksAPI()).adapt(external)
-            result={'id':pattern_id,'lines':[f'title → {draft.title}',f'authors → author: {draft.author}',f'industryIdentifiers → isbn: {draft.isbn or "Kayıtta ISBN yok"}','JSON mevcut katalog kaydından türetildi; canlı Google yanıtı değildir.']}
+            if provider == 'open_library':
+                external={'key':'/works/OL1W','title':row['title'],'author_name':[row['author']]}
+                draft=OpenLibraryAdapter(OpenLibraryAPI()).adapt('OL1W', external)
+            elif provider == 'google':
+                external={'id':str(row['id']),'volumeInfo':{'title':row['title'],'authors':[row['author']],'industryIdentifiers':identifiers}}
+                draft=GoogleBooksAdapter(GoogleBooksAPI()).adapt(external)
+            else:
+                raise ValueError('Geçerli bir sağlayıcı seçin.')
+            result={'id':pattern_id,'lines':['Eğitim JSON verisi gerçek adaptörle dönüştürüldü.',
+                                            f'Yazar: {draft.author or "Belirtilmemiş"}'],
+                    'external':external,'adapted':asdict(draft)}
         elif pattern_id=='strategy':
             try:
                 days=int(request.form.get('days','5'))
@@ -97,12 +133,20 @@ def demo(pattern_id):
             if not 0<=days<=3650:
                 raise ValueError('Gecikme günü 0–3650 aralığında olmalıdır.')
             calculator=PenaltyCalculator(StudentPenalty())
+            strategies={'student':(StudentPenalty(),'Öğrenci'),'teacher':(TeacherPenalty(),'Öğretmen'),'standard':(StandardPenalty(),'Normal Üye')}
+            selected=request.form.get('member_type','student')
+            if selected not in strategies:
+                raise ValueError('Geçerli üye türü seçin.')
             lines=[]
-            for strategy,label in [(StudentPenalty(),'Öğrenci'),(TeacherPenalty(),'Öğretmen'),(StandardPenalty(),'Normal Üye')]:
+            order=[selected, *[kind for kind in strategies if kind!=selected]]
+            for kind in order:
+                strategy,label=strategies[kind]
                 calculator.set_strategy(strategy)
                 lines.append(f'{label}: {calculator.calculate(today(),today()+timedelta(days=days)):.2f} TL'.replace('.',','))
             result={'id':pattern_id,'lines':lines+['Aynı PenaltyCalculator nesnesinde strateji değiştirildi.']}
         elif pattern_id=='observer':
+            if request.form.get('scenario') == 'circulation':
+                return page({'id':pattern_id, 'lines':isolated_circulation_demo()})
             events=[]
             class DemoObserver(Observer):
                 def __init__(self,label): self.label=label

@@ -123,8 +123,11 @@ def test_member_form_csrf_and_authorization(app):
 
 @pytest.mark.parametrize('pattern,fields,expected',[
     ('factory',{'book_type':'physical'},'PhysicalBook'),('factory',{'book_type':'ebook'},'EBook'),
-    ('adapter',{},'Gösterim Yazarı'),('strategy',{'days':'5'},'25,00 TL'),
-    ('observer',{'detach':'yes'},'1 gözlemci güncellendi'),('observer',{},'2 gözlemci güncellendi')])
+    ('factory',{'book_type':'audio'},'AudioBook'),
+    ('adapter',{},'Gösterim Yazarı'),('adapter',{'provider':'open_library'},'Uyarlanmış veri'),
+    ('strategy',{'days':'5'},'25,00 TL'),
+    ('observer',{'detach':'yes'},'1 gözlemci güncellendi'),('observer',{},'2 gözlemci güncellendi'),
+    ('observer',{'scenario':'circulation'},'Otomatik bildirim')])
 def test_pattern_demos_use_real_classes_without_db_writes(app,pattern,fields,expected):
     client=login(app,'member')
     with app.app_context():

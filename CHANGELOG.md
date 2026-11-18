@@ -11,3 +11,4 @@
 - Aşama 19 — Sekiz yönetici raporu ve PDF, Excel, CSV, yazdırma çıktıları.
 - Aşama 20 — Daraltılabilir gezinme, genel katalog araması, rol odaklı ana sayfa ve erişilebilir işlem geri bildirimi.
 - Aşama 21 — Giriş sınırlaması, tek kullanımlık parola sıfırlama, işlem geçmişi ve doğrulanan SQLite yedeği.
+- Aşama 22 — Üç kitap oluşturucusu, iki kaynaklı JSON karşılaştırması ve yalıtılmış Observer senaryosu.

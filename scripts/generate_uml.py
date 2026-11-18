@@ -47,14 +47,18 @@ def diagram(name,content):
 
 
 diagram('uml-factory.svg',
-    box(140,20,'BookCreator',['+ create_book() : Book','+ prepare_book() : Book'],True)+
-    box(660,20,'Book',['+ validate_details()','+ type_label'],True)+
-    box(20,235,'PhysicalBookCreator',['+ create_book() : Book'])+box(275,235,'EBookCreator',['+ create_book() : Book'])+
-    box(545,235,'PhysicalBook',['+ shelf_location','+ validate_details()'])+box(800,235,'EBook',['+ file_url','+ validate_details()'])+
-    edge('M130 235V170H250V120',inherit=True)+edge('M385 235V170H250V120',inherit=True)+
-    edge('M655 235V170H770V120',inherit=True)+edge('M910 235V170H770V120',inherit=True)+
-    edge('M360 70H660','ürün sözleşmesini kullanır',510,59)+
-    edge('M130 335V375H655V335','oluşturur',390,369)+edge('M385 335V405H910V335','oluşturur',650,398))
+    box(150,20,'BookCreator',['+ create_book() : Book','+ prepare_book() : Book'],True)+
+    box(670,20,'Book',['+ validate_details()','+ type_label'],True)+
+    box(10,220,'PhysicalBookCreator',['+ create_book()'],w=155)+
+    box(180,220,'EBookCreator',['+ create_book()'],w=155)+
+    box(350,220,'AudioBookCreator',['+ create_book()'],w=155)+
+    box(535,220,'PhysicalBook',['+ validate_details()'],w=155)+
+    box(705,220,'EBook',['+ validate_details()'],w=155)+
+    box(875,220,'AudioBook',['+ validate_details()'],w=155)+
+    edge('M87 220V165H260V120',inherit=True)+edge('M257 220V120',inherit=True)+edge('M427 220V165H260V120',inherit=True)+
+    edge('M612 220V165H780V120',inherit=True)+edge('M782 220V120',inherit=True)+edge('M952 220V165H780V120',inherit=True)+
+    edge('M370 70H670','ürün sözleşmesini kullanır',520,59)+
+    edge('M87 320V351H612V320')+edge('M257 320V377H782V320')+edge('M427 320V403H952V320'))
 
 diagram('uml-adapter.svg',
     box(410,15,'BookDataProvider',['+ search_page()','+ get_book()'],True)+

@@ -78,7 +78,7 @@ const reportPath = path.join(output, 'ui-test-result.json');
     await page.locator('#factory select').selectOption('ebook');
     await page.locator('#factory button[type=submit]').click();
     assert.match(await page.locator('#factory .demo-result').innerText(), /EBook/); checks++;
-    await page.locator('#observer button[type=submit]').click();
+    await page.locator('#observer .demo-form button[type=submit]').click();
     assert.match(await page.locator('#observer .demo-result').innerText(), /1 gözlemci/); checks++;
     await page.locator('#factory').screenshot({ path: path.join(output, 'tasarim-kaliplari.png') });
     // Gerçek kitap formunda türe özgü alanlar ve sunucu kaydı.
