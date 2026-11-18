@@ -43,3 +43,6 @@ input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea 
 .member-card img { border-radius:8px; }
 #qr-camera { display:block; max-width:min(100%, 420px); }
 @media print { .sidebar,.topbar,.page-footer,.no-print { display:none!important; } .app-workspace { margin:0; } .panel { box-shadow:none; } }
+.analytics-bars { list-style:none; padding:0; margin:0; display:grid; gap:6px; }
+.analytics-bars li { display:grid; grid-template-columns:minmax(0,1fr) minmax(40px,1fr) auto; align-items:center; gap:8px; }
+.analytics-bars meter { width:100%; }

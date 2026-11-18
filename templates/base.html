@@ -22,7 +22,7 @@
     <nav class="sidebar-nav" aria-label="Ana menü">
       {% set links=[('dashboard.panel','home','Genel Bakış','dashboard'),('books.index','book','Kitaplar','books'),('google_books.discover','search','Kitap Keşfet','google_books'),('digital.index','book','Dijital Kütüphane','digital')] %}
       {% if g.user.role == 'admin' %}
-        {% set links=links+[('members.index','users','Üyeler','members'),('categories.index','book','Kategoriler','categories'),('member_cards.scan','search','Üye Tanıma','member_cards')] %}
+        {% set links=links+[('analytics.index','home','Analitik','analytics'),('members.index','users','Üyeler','members'),('categories.index','book','Kategoriler','categories'),('member_cards.scan','search','Üye Tanıma','member_cards')] %}
       {% else %}
         {% set links=links+[('member_portal.my_books','book','Kitaplarım',''),('member_portal.shelf','book','Favorilerim',''),('member_portal.shelf','book','Okuma Listem',''),('member_portal.history','book','Okuma Geçmişim',''),('member_cards.card','users','Üye Kartım','member_cards'),('member_portal.profile','users','Profilim','')] %}
       {% endif %}

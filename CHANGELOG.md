@@ -7,3 +7,4 @@
 - Aşama 13 — Sayfalı Google Books ve Open Library araması, kaynak geçişi ve içe aktarma.
 - Aşama 16 — QR kodlu üye kartı, PDF/PNG çıktısı ve hızlı üye tanıma.
 - Aşama 17 — Süreli rezervasyon, ödünç yenileme, ayarlanabilir ceza politikaları ve zamanlanabilir bildirimler.
+- Aşama 18 — Dönem filtreli ve SQLite tabanlı analitik panel.

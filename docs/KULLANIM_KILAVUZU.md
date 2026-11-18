@@ -1,5 +1,9 @@
 # Kullanım Kılavuzu
 
+## Analitik
+
+Yönetici **Analitik** ekranında başlangıç ve bitiş tarihi seçebilir. Grafiklerin veri tabloları açılabilir. Koleksiyon, stok ve aktif kayıtlar güncel durumu; tarihli hareketler seçilen dönemi gösterir. Dijital okuma grafikleri üye ve kitap başına tutulan son ilerleme kayıtlarını sayar.
+
 ## Ödünç politikaları ve bildirimler
 
 Yönetici **Ayarlar → Ödünç ve ceza politikaları** ekranında üye türü başına ücret, süre, limit, yenileme ve toleransı ayarlar. İade edilmiş ödünçlerde kesin ceza tutarı korunur. Etkin ödünç **Süreyi uzat** düğmesiyle yenilenir. Başka bir üye bekliyorsa, ödünç gecikmişse veya yenileme hakkı bittiyse işlem reddedilir.

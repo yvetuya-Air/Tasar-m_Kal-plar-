@@ -46,6 +46,8 @@ def create_app(test_config=None):
     app.register_blueprint(categories_bp)
     from routes.member_cards import bp as member_cards_bp
     app.register_blueprint(member_cards_bp)
+    from routes.analytics import bp as analytics_bp
+    app.register_blueprint(analytics_bp)
 
     @app.before_request
     def digital_upload_limit():
