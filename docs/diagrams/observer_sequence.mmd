@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor Staff as İade işlemi
+    participant Loan as loan_service
+    participant Notice as NotificationService
+    participant Subject as BookAvailabilitySubject
+    participant Member as MemberObserver
+    participant DB as SQLite
+    Staff->>Loan: kitap iadesi
+    Loan->>DB: stok ve iade işlemi
+    alt kitap kullanılabilir ve bekleyen rezervasyon var
+        Loan->>Notice: publish_availability(book_id)
+        Notice->>DB: uygun rezervasyonları oku
+        Notice->>Subject: oluştur(book_id, title)
+        loop uygun her rezervasyon
+            Notice->>Member: oluştur(reservation_id, service)
+            Notice->>Subject: attach(observer)
+        end
+        Notice->>Subject: notify()
+        loop her üye gözlemcisi
+            Subject->>Member: update(book_id, title)
+            Member->>Notice: notify_reserved_member(...)
+            Notice->>DB: bildirim ve rezervasyon durumu
+        end
+    end
+    Note over Loan,DB: İşlemler aynı SQLite transaction içinde; hata olursa rollback

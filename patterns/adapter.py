@@ -39,6 +39,7 @@ class BookSearchPage:
     has_next: bool = False
 
 
+# GoF role: Adapter — Target: ortak kitap arama ve içe aktarma arayüzü.
 class BookDataProvider(ABC):
     @abstractmethod
     def search_page(self, *, title='', author='', isbn='', page=1) -> BookSearchPage:
@@ -94,6 +95,7 @@ def import_warnings(title, author, isbn):
     return tuple(warnings)
 
 
+# GoF role: Adapter — Adapter: Google Books verisini dönüştürür.
 class GoogleBooksAdapter(BookDataProvider):
     def __init__(self, api: GoogleBooksAPI):
         self.api = api

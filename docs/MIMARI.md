@@ -101,6 +101,13 @@ erDiagram
         text details
         text created_at
     }
+    book_media {
+        integer book_id PK
+        text mime
+        blob content
+        integer page_count
+        real duration
+    }
     books {
         integer id PK
         text title
@@ -112,10 +119,36 @@ erDiagram
         text shelf_location
         text file_url
         text created_at
+        text cover_url
+        text description
+        text publisher
+        integer publication_year
+        text language
+        integer managed_media
     }
     categories {
         integer id PK
         text name
+    }
+    circulation_settings {
+        text key PK
+        integer value
+    }
+    loan_policies {
+        text member_type PK
+        integer daily_cents
+        integer max_cents
+        integer loan_days
+        integer max_books
+        integer renewals
+        integer grace_days
+    }
+    loan_renewals {
+        integer id PK
+        integer loan_id FK
+        text old_due_on
+        text new_due_on
+        text created_at
     }
     loans {
         integer id PK
@@ -126,6 +159,22 @@ erDiagram
         text returned_on
         integer penalty_cents
     }
+    login_attempts {
+        integer id PK
+        text account_bucket
+        text address_bucket
+        text created_at
+    }
+    member_books {
+        integer user_id PK
+        integer book_id PK
+        text list_type PK
+        text created_at
+    }
+    member_cards {
+        integer member_id PK
+        text token
+    }
     members {
         integer id PK
         integer user_id FK
@@ -135,6 +184,15 @@ erDiagram
         integer is_active
         text created_at
     }
+    notification_events {
+        integer notification_id PK
+        text kind
+        text event_key
+    }
+    notification_preferences {
+        integer member_id PK
+        text kind PK
+    }
     notifications {
         integer id PK
         integer member_id FK
@@ -142,6 +200,26 @@ erDiagram
         text message
         integer is_read
         text created_at
+    }
+    password_resets {
+        integer user_id PK
+        text token_hash
+        text expires_at
+    }
+    reading_bookmarks {
+        integer user_id PK
+        integer book_id PK
+        integer page PK
+    }
+    reading_progress {
+        integer user_id PK
+        integer book_id PK
+        real position
+        text updated_at
+    }
+    reservation_holds {
+        integer reservation_id PK
+        text expires_at
     }
     reservations {
         integer id PK
@@ -160,12 +238,25 @@ erDiagram
         integer session_version
     }
     users |o--o{ activity_logs : user_id
+    books |o--o{ book_media : book_id
     categories |o--o{ books : category_id
+    loans ||--o{ loan_renewals : loan_id
     books ||--o{ loans : book_id
     members ||--o{ loans : member_id
+    users ||--o{ member_books : user_id
+    books ||--o{ member_books : book_id
+    members |o--o{ member_cards : member_id
     users |o--o| members : user_id
+    notifications |o--o{ notification_events : notification_id
+    members ||--o{ notification_preferences : member_id
     members ||--o{ notifications : member_id
     reservations |o--o{ notifications : reservation_id
+    users |o--o{ password_resets : user_id
+    users ||--o{ reading_bookmarks : user_id
+    book_media ||--o{ reading_bookmarks : book_id
+    users ||--o{ reading_progress : user_id
+    book_media ||--o{ reading_progress : book_id
+    reservations |o--o{ reservation_holds : reservation_id
     books ||--o{ reservations : book_id
     members ||--o{ reservations : member_id
 ```
@@ -251,29 +342,59 @@ Aşağıdaki envanter `create_app().url_map` üzerinden üretilir; HEAD/OPTIONS 
 | Yol | Yöntemler | Endpoint |
 | --- | --- | --- |
 | / | GET | index |
+| /analitik | GET | analytics.index |
 | /ayarlar | GET | settings.index |
+| /ayarlar/odunc-politikasi | GET, POST | settings.circulation |
+| /ayarlar/parola | GET, POST | member_portal.password |
+| /ayarlar/yedek | GET | system.backup |
 | /bildirimler | GET | notifications.index |
 | /bildirimler/&lt;int:notification_id&gt;/oku | POST | notifications.read |
+| /bildirimler/tercihler | POST | notifications.preferences |
+| /bildirimler/tumunu-oku | POST | notifications.read_all |
+| /cezalar | GET | member_portal.penalties |
 | /cikis | POST | auth.logout |
+| /dijital-kutuphane | GET | digital.index |
+| /dijital-kutuphane/&lt;int:book_id&gt;/ayrac | POST | digital.bookmark |
+| /dijital-kutuphane/&lt;int:book_id&gt;/ilerleme | POST | digital.progress |
+| /dijital-kutuphane/&lt;int:book_id&gt;/oku | GET | digital.reader |
+| /dijital-kutuphane/&lt;int:book_id&gt;/sayfa/&lt;int:page&gt; | GET | digital.page_image |
+| /dijital-kutuphane/&lt;int:book_id&gt;/ses | GET | digital.audio |
+| /favorilerim | GET | member_portal.shelf |
 | /giris | GET, POST | auth.login |
 | /hesabim | GET | dashboard.account |
+| /islem-gecmisi | GET | system.audit |
+| /kategoriler | GET, POST | categories.index |
+| /kitap-kesfet | GET, POST | google_books.discover |
+| /kitap-kesfet/ayrinti | POST | google_books.detail |
 | /kitaplar | GET | books.index |
 | /kitaplar/&lt;int:book_id&gt;/duzenle | GET, POST | books.edit |
 | /kitaplar/&lt;int:book_id&gt;/sil | GET, POST | books.delete |
 | /kitaplar/ekle | GET, POST | books.add |
 | /kitaplar/google | GET, POST | google_books.search |
 | /kitaplar/google/aktar | POST | google_books.preview |
+| /kitaplarim | GET | member_portal.my_books |
+| /kitaplarim/&lt;int:book_id&gt;/liste | POST | member_portal.list_action |
 | /odunc | GET | loans.index |
 | /odunc/&lt;int:loan_id&gt;/iade | GET, POST | loans.return_book |
+| /odunc/&lt;int:loan_id&gt;/yenile | POST | loans.renew |
 | /odunc/simulator | GET, POST | loans.simulator |
 | /odunc/ver | GET, POST | loans.borrow |
+| /okuma-gecmisim | GET | member_portal.history |
+| /okuma-listem | GET | member_portal.shelf |
 | /panel | GET | dashboard.panel |
+| /parola-sifirla | GET, POST | auth.reset |
+| /profilim | GET, POST | member_portal.profile |
+| /raporlar | GET | reports.index |
 | /rezervasyonlar | GET | reservations.index |
 | /rezervasyonlar/&lt;int:reservation_id&gt;/iptal | POST | reservations.cancel |
 | /rezervasyonlar/ekle | GET, POST | reservations.add |
 | /static/&lt;path:filename&gt; | GET | static |
 | /tasarim-kaliplari | GET | design_patterns.index |
 | /tasarim-kaliplari/&lt;pattern_id&gt;/dene | POST | design_patterns.demo |
+| /uye-kartim | GET | member_cards.card |
+| /uye-kartim/indir/&lt;file_format&gt; | GET | member_cards.download |
+| /uye-kartim/qr | GET | member_cards.qr |
+| /uye-tani | GET, POST | member_cards.scan |
 | /uyeler | GET | members.index |
 | /uyeler/&lt;int:member_id&gt; | GET | members.history |
 | /uyeler/&lt;int:member_id&gt;/durum | POST | members.status |

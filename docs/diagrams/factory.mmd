@@ -12,6 +12,12 @@ classDiagram
         +shelf_location
         +file_url
         +created_at
+        +cover_url
+        +description
+        +publisher
+        +publication_year
+        +language
+        +managed_media
         +type_label()
         +validate_details()
         +from_row(row)
@@ -21,6 +27,10 @@ classDiagram
         +validate_details()
     }
     class EBook {
+        +type_label()
+        +validate_details()
+    }
+    class AudioBook {
         +type_label()
         +validate_details()
     }
@@ -35,10 +45,16 @@ classDiagram
     class EBookCreator {
         +create_book(data)
     }
+    class AudioBookCreator {
+        +create_book(data)
+    }
     Book <|-- PhysicalBook
     Book <|-- EBook
+    Book <|-- AudioBook
     BookCreator <|-- PhysicalBookCreator
     BookCreator <|-- EBookCreator
+    BookCreator <|-- AudioBookCreator
     BookCreator ..> Book : ürün sözleşmesi
     PhysicalBookCreator ..> PhysicalBook : oluşturur
     EBookCreator ..> EBook : oluşturur
+    AudioBookCreator ..> AudioBook : oluşturur

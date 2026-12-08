@@ -24,6 +24,10 @@ classDiagram
         +__init__(db)
         +publish_availability(book_id)
         +notify_reserved_member(reservation_id, book_id, title)
+        +allows(member_id, kind)
+        +publish(kind, event_key, message, member_ids)
+        +store_event(member_id, kind, key, message)
+        +expire_holds(book_id)
     }
     Subject <|-- BookAvailabilitySubject
     Observer <|-- MemberObserver

@@ -134,6 +134,8 @@ def test_pattern_demos_use_real_classes_without_db_writes(app,pattern,fields,exp
         before={table:get_db().execute('SELECT COUNT(*) FROM '+table).fetchone()[0] for table in ('books','loans','notifications','activity_logs')}
     result=client.post(f'/tasarim-kaliplari/{pattern}/dene',data={**fields,'csrf_token':csrf(client,'/tasarim-kaliplari')})
     assert result.status_code==200 and expected.encode() in result.data
+    if pattern == 'factory':
+        assert f'<option value="{fields["book_type"]}" selected>'.encode() in result.data
     with app.app_context():
         after={table:get_db().execute('SELECT COUNT(*) FROM '+table).fetchone()[0] for table in before}
         assert before==after
@@ -155,3 +157,11 @@ def test_settings_do_not_expose_secrets(app):
         assert result.status_code==200
         assert b'sensitive-test-key' not in result.data and b'frontend-test' not in result.data
         assert b'data-theme-choice="dark"' in result.data
+        assert ('Yönetim Ayarları'.encode() in result.data) == (role == 'admin')
+
+
+def test_member_cannot_access_circulation_settings(app):
+    member = login(app, 'member')
+    path = '/ayarlar/odunc-politikasi'
+    assert member.get(path).status_code == 403
+    assert member.post(path, data={'csrf_token': csrf(member, '/panel')}).status_code == 403

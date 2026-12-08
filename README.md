@@ -1,94 +1,54 @@
 # Kütüphane Yönetim Sistemi
 
-**Ders:** EBLG443 — Tasarım Kalıpları
+**EBLG443 — Tasarım Kalıpları · Proje Gelişimi 1 · 23 Kasım 2026 teslimi**
 
-**Belge sürümü:** V2.0 geliştirme · Aşama 23 · 18 Kasım 2026
+## Proje hakkında ve amacı
 
-**Hedef depo:** Kutuphane-Yonetim-Sistemi
+Kütüphane Yönetim Sistemi, kitap ve üye kayıtlarını, ödünç işlemlerini ve rezervasyonları tek bir arayüzden yönetir. Dersin amacı Factory Method, Adapter, Strategy ve Observer kalıplarını çalışan iş akışlarında göstermektir.
 
-**Açıklama:** EBLG443 Tasarım Kalıpları Dersi — Kütüphane Yönetim Sistemi
+- [Kurulum kılavuzu](docs/KURULUM.md)
+- [Test raporu ve tekrar çalıştırma komutları](docs/TEST.md)
+- [Tasarım kalıpları, UML ve kaynak kod](docs/TASARIM_KALIPLARI.md)
+- [Sunum senaryosu](docs/DEMO.md)
+- [Son kontrol raporu](docs/TESLIM_KONTROL.md)
 
-V1 yerel `main` dalında, V2 çalışmaları `develop` dalındadır. [V1 teslim raporu ve GitHub komutları](docs/GITHUB_YAYINLAMA.md) önceki doğrulamaları açıklar.
+## Teknolojiler ve temel özellikler
 
-## Proje tanımı ve amacı
+Python 3.11+, Flask, Jinja2, SQLite, HTML/CSS/JavaScript ve pytest kullanılır. Harici katalog istemcileri HTTP isteklerini requests ile gönderir.
 
-Kütüphane Yönetim Sistemi, kitap koleksiyonu ile üye, ödünç, iade ve rezervasyon işlemlerini tek bir web arayüzünde yöneten bir ders projesidir. Temel amaç, nesne yönelimli sorumluluk ayrımını ve dört tasarım kalıbını kalıcı veriye dayanan gerçek iş süreçlerinde uygulamaktır. Uygulama Python ve Flask ile geliştirilmiş, veriler SQLite üzerinde ilişkisel olarak saklanmıştır.
+- Yönetici ve üye girişi, çıkış ve rol bazlı erişim.
+- Fiziksel, elektronik ve sesli kitap kaydı. Üye ekleme, güncelleme ve hesap etkinliği yönetimi.
+- Ödünç verme, iade, rezervasyon, üye türüne göre gecikme cezası ve uygulama içi bildirim.
+- Kitap Keşfet üzerinden Google Books veya Open Library araması ve yönetici tarafından içe aktarma.
+- Dört kalıp için UML, gerçek kod ve tekrar çalıştırılabilen gösterimler.
 
-## Projenin kapsamı ve sistem özellikleri
+## Kullanılan tasarım kalıpları
 
-- Yönetici ve Üye rolleri; parola özeti, süreli oturum, sunucu tarafı yetkilendirme ve CSRF koruması.
-- Fiziksel, elektronik ve sesli kitaplar. Yetkili PDF/MP3/WAV yükleme, okuyucu, konum ve ayraçlar.
-- Üye ve yönetici için **Kitap Keşfet** sayfası. Google Books ve Open Library ile sayfalı başlık, yazar ve ISBN araması, otomatik kaynak geçişi, ayrıntılı önizleme ve yöneticiye özel içe aktarma. [Harici katalog kılavuzu](docs/ADAPTER.md)
-- Üye ekleme, düzenleme, pasifleştirme, etkinleştirme ve son 50 ödüncün geçmişi; isteğe bağlı bağlı Üye hesabı.
-- Stok ve kronolojik rezervasyon sırası denetimli ödünç verme; atomik iade ve üyelik türüne göre ceza.
-- Kişisel favoriler, okuma listesi, geçmiş, gelişmiş katalog filtreleri, profil ve QR kodlu üyelik kartı.
-- Süreli rezervasyon, yenileme, ceza politikaları, üye bildirimleri ve zamanlanabilir görev.
-- SQLite kaynaklı yönetici analitiği, sekiz rapor, PDF/Excel/CSV ve yazdırma.
-- Türkçe, duyarlı arayüz; açık/koyu/sistem teması ve tarayıcıda saklanan yoğunluk tercihi.
-- Dört kalıbın UML ve gerçek sınıflarla çalışan yalıtılmış eğitim gösterimleri.
-- Giriş sınırlaması, tek kullanımlık sıfırlama, işlem günlüğü ve SQLite yedekleme/geri yükleme.
-
-Parola sıfırlama kodunu kimlik doğrulaması sonrası işletici verir. Bildirimler uygulama içindedir. Gösterim kayıtları örnek olarak etiketlenir. [Kurulum](docs/KURULUM.md) · [Kullanım](docs/KULLANIM_KILAVUZU.md) · [Güvenlik ve yedekleme](docs/GUVENLIK.md) · [Değişiklikler](CHANGELOG.md)
-
-## Kullanılan teknolojiler
-
-| Katman | Teknoloji ve işlev |
-| --- | --- |
-| Çalışma ortamı | Python 3.11+; yerelde doğrulanan sürüm 3.13.2 |
-| Web | Flask uygulama fabrikası, Blueprint modülleri ve Jinja2 |
-| Veri | Python sqlite3, SQL kısıtları, görünüm ve tetikleyiciler; ORM yoktur |
-| Güvenlik | Werkzeug parola özetleme, imzalı Flask çerezi, oturum sürümü, özel CSRF denetimi |
-| Ön yüz | HTML5, CSS3, JavaScript, yerel SVG ikon/grafikler |
-| Dış servis | requests üzerinden Google Books ve Open Library; python-dotenv ile ortam yapılandırması |
-| Test | pytest; isteğe bağlı Node.js/Playwright ve yerel Chromium |
-| Sürüm denetimi | Git; GitHub uyumlu Markdown ve Mermaid belgeleri |
-
-[requirements.txt](requirements.txt) sürüm aralıklarını, [bağımlılık kaydı](docs/audit/dependencies-stage10.json) son test ortamının tam sürümlerini içerir. Bir bağımlılık kilit dosyası yoktur.
-
-## Tasarım kalıpları
-
-| Kalıp | Tür | Gerçek iş sorumluluğu |
+| Kalıp | Uygulamadaki görevi | Kaynak |
 | --- | --- | --- |
-| Factory Method | Yaratımsal | BookCreator alt sınıflarının PhysicalBook, EBook ve AudioBook üretmesi |
-| Adapter | Yapısal | Google Books ve Open Library verisini BookDataProvider üzerinden iç biçime uyarlama |
-| Strategy | Davranışsal | Üye türüne göre başlangıç tarifeleri ve yönetici tarafından ayarlanabilen ceza politikası |
-| Observer | Davranışsal | Süreli ayırma ve üye olayları için yinelenmeyen bildirim |
+| Factory Method | Kitap türüne göre uygun ürün ve doğrulama akışını seçer. | [factory_method.py](patterns/factory_method.py) |
+| Adapter | Dış katalog yanıtlarını BookImportData modeline dönüştürür. | [Google Books](patterns/adapter.py), [Open Library](patterns/open_library_adapter.py) |
+| Strategy | Gecikme cezasını üye türüne göre hesaplar. Başlangıç tarifeleri öğrenci 2, öğretmen 1 ve normal üye 5 TL/gündür. | [strategy.py](patterns/strategy.py) |
+| Observer | Kitap uygun hâle geldiğinde rezervasyon sahibine bildirim kaydeder. | [observer.py](patterns/observer.py) |
 
-[Sınıflar, kaynak kod örnekleri, UML ve testler](docs/TASARIM_KALIPLARI.md).
+## Sistem mimarisi ve klasör yapısı
 
-## Proje klasör yapısı
+Tarayıcıdan gelen isteği Flask Blueprint karşılar. İş kuralları hizmet katmanında yürütülür. Hizmetler kalıpları kullanır ve SQLite kayıtlarını günceller. Jinja2 sonucu Türkçe arayüze dönüştürür. [Mimari ve veri modeli](docs/MIMARI.md).
 
-```text
-app.py                  create_app uygulama fabrikası
-config.py               Ortam ve oturum yapılandırması
-database.py / schema.sql Bağlantı, CLI ve bütünlük kuralları
-security.py             CSRF, rol ve kayıt kimliği denetimleri
-seed.py                 İşaretli gösterim verisi
-models/                 Tipli nesneler, ISBN ve URL doğrulaması
-patterns/               Dört tasarım kalıbı
-routes/                 İşleve göre Blueprint modülleri
-services/               İş kuralları, SQL ve dış HTTP istemcisi
-templates/              Türkçe Jinja2 sayfaları
-static/                 CSS, JavaScript, SVG UML ve ikonlar
-tests/                  Yalıtılmış pytest testleri
-scripts/                Arayüz, kalıcılık ve belge araçları
-docs/                   Belgeler, test kanıtları, gerçek ekran görüntüleri
-instance/               Yerel SQLite dosyası; Git dışında
-.test-tmp/              Bağımsız test verileri; Git dışında
-```
+| Konum | Sorumluluk |
+| --- | --- |
+| app.py, config.py | Uygulama fabrikası ve ortam yapılandırması |
+| database.py, schema.sql, seed.py | SQLite şeması, CLI ve örnek veri |
+| routes/, services/ | HTTP yönlendirmesi ve iş kuralları |
+| models/, patterns/ | Veri nesneleri ve kalıp uygulamaları |
+| templates/, static/ | Türkçe arayüz, stiller, JavaScript ve UML görselleri |
+| tests/, scripts/, docs/ | Testler, doğrulama araçları ve teslim belgeleri |
 
-## Hızlı kurulum
+## Kurulum ve çalıştırma
 
-Windows PowerShell üzerinde proje kökünde çalıştırın. Mevcut `.env` varsa kopyalama adımını atlayın.
+ZIP’i açın veya yayınlanan GitHub deposunu klonlayın. Python sanal ortamını kurup bağımlılıkları yükleyin, .env.example dosyasını .env olarak kopyalayın ve yerel SECRET_KEY oluşturun. Komutlar ve örnek hesaplar [kurulum kılavuzunda](docs/KURULUM.md).
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
-```
-
-Üretilen değeri yalnız yerel `.env` içindeki `SECRET_KEY` alanına yazın. Boş bir yerel gösterim veritabanı için:
+Windows PowerShell’de proje kökünde, hazırladığınız sanal ortamla çalıştırın.
 
 ```powershell
 .\.venv\Scripts\python.exe -m flask --app app:create_app init-db
@@ -98,41 +58,24 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m flask --app app:create_app run --host 127.0.0.1 --port 5000
 ```
 
-http://127.0.0.1:5000/giris adresini açın; `Ctrl+C` sunucuyu durdurur. Mevcut veritabanında sunucuyu durdurup yalnız `init-db` ve `check-db` çalıştırın; kayıtlar korunur. `seed-demo` gerçek veritabanına gösterim verisi karıştırmaz.
+Tarayıcıda <http://127.0.0.1:5000/giris> adresini açın.
 
-Yerel gösterim hesapları: Yönetici `demo_yonetici` / `DemoYonetici!2026`; Üye `demo_uye` / `DemoUye!2026`. Bunlar kaynakta tanımlı, yalnız ders gösterimine ait açık test bilgileridir; özel kullanıcı parolaları değildir. [Tam kurulum ve sorun giderme](docs/KURULUM.md).
-
-## Testler ve gerçek sonuçlar
+## Testler
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-18 Kasım 2026 tarihli **12. aşama son tam çalıştırmasında 374 pytest vakası başarılıdır**; başarısız/hata/atlanan vaka yoktur, terminal süresi **277,45 saniyedir**. Yeni bağımsız SQLite üzerinde **100 Chromium doğrulaması** da yeniden başarılıdır. [Gerçek test raporu](docs/TEST.md), [son JUnit](docs/audit/pytest-stage12.xml) ve [teslim denetimi](docs/audit/release-stage12.json) kanıtları korur. Önceki aşama sonuçları tarihsel olarak ayrıca saklanır.
+Gerçek sonuçlar, tarayıcı kontrolleri ve harici katalog sınırları [test raporunda](docs/TEST.md) kayıtlıdır.
 
-Canlı Open Library ISBN araması ve kitap ayrıntısı doğrulandı. Aşama 13 canlı Google Books denemesi kota yanıtı verdi. İç dönüşüm, otomatik kaynak geçişi ve kayıt akışı taklit dış yanıtlarla sınandı. [Test sonuçları](docs/TEST.md)
+## Ekran görüntüleri
 
-## Uygulama ekran görüntüleri
+Görüntüler ayrı SQLite gösterim verisiyle çalışan uygulamadan alınmıştır.
 
-Görüntüler 18 Kasım 2026 yerel tarihindeki **12. aşama** gerçek otomatik tarayıcı çalışmasından alınmıştır. Ayrı gösterim veritabanı kullanılmıştır; kişisel kullanıcı verisi içermez. Sayılar çekim anına aittir.
+![Yönetici genel bakış ekranı](docs/screenshots/proje-gelisimi-1/dashboard-acik.png)
 
-![Açık temada yönetici paneli](docs/screenshots/stage23/dashboard-acik.png)
+[Giriş ekranı](docs/screenshots/proje-gelisimi-1/giris.png) · [Tasarım Kalıpları](docs/screenshots/proje-gelisimi-1/tasarim-kaliplari.png) · [Mobil panel](docs/screenshots/proje-gelisimi-1/dashboard-mobil.png) · [Tüm teslim görüntüleri](docs/screenshots/proje-gelisimi-1)
 
-![Koyu temada yönetici paneli](docs/screenshots/stage23/dashboard-koyu.png)
+## Geliştirme durumu
 
-| Giriş ekranı | Mobil panel |
-| --- | --- |
-| ![Giriş](docs/screenshots/stage23/giris.png) | ![390 piksel mobil görünüm](docs/screenshots/stage23/dashboard-mobil.png) |
-
-[Koyu panel](docs/screenshots/stage23/dashboard-koyu.png) · [Mobil PDF okuyucu](docs/screenshots/stage23/pdf-okuyucu.png) · [Üye kartı](docs/screenshots/stage23/uye-karti.png) · [Aşama 23 tarayıcı kaydı](docs/screenshots/stage23/ui-test-result.json) · [V2 denetimi ve dosya listesi](docs/V2_DENETIM.md)
-
-## Teknik belgeler ve yayın sınırı
-
-- [Kurulum](docs/KURULUM.md)
-- [Mimari ve ER diyagramı](docs/MIMARI.md)
-- [Tasarım kalıpları](docs/TASARIM_KALIPLARI.md)
-- [Kullanım kılavuzu](docs/KULLANIM_KILAVUZU.md)
-- [Test raporu](docs/TEST.md) ve [düzeltmeler](docs/AUDIT_TEST.md)
-- [Belgeleme yöntemi ve doğrulama](docs/DOKUMANTASYON.md)
-
-Belgeler göreli bağlantılar ve Mermaid bloklarıyla GitHub için hazırlanmıştır. `.env`, gerçek veritabanı, yedekler ve yerel test ortamları [.gitignore](.gitignore) kapsamındadır. Lisans atanmamıştır. **12. aşamada yerel yayın hazırlığı yapılmıştır; GitHub yayını veya kararlı sürüm etiketi oluşturulduğu iddia edilmez.**
+Akademik teslim, V2.0 geliştirme dalındaki f81a939 sürümüne dayanır. Var olan özellikler korunur. Teslim değişiklikleri kalıp sayfası, UML ve doğrulama belgelerine odaklanır. [GitHub yayınlama adımları](docs/GITHUB_YAYINLAMA.md).

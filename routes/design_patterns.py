@@ -20,6 +20,8 @@ bp=Blueprint('design_patterns',__name__)
 PATTERNS=[
     {'id':'factory','name':'Factory Method','category':'Yaratımsal','icon':'book',
      'definition':'Bir ürünün oluşturulmasını soyut bir metotla tanımlar; somut ürünü alt sınıflar seçer.',
+     'purpose':'Kitap türüne özgü üretim ve doğrulama kurallarını ortak kayıt akışından ayırmak.',
+     'scenario':'Elektronik Kitap seçin. EBookCreator tarafından üretilen EBook nesnesini sonuçta görün.',
      'problem':'Fiziksel kitap raf konumu, elektronik ve sesli kitap ise uygun dijital kaynak ister. Ürünlerin doğrulama kuralları farklıdır.',
      'solution':'BookCreator.prepare_book(), alt sınıfın create_book() metodunu çağırır; dönen Book kendi türe özgü alanlarını doğrular.',
      'usage':'Kitap ekleme ve düzenlemede hizmet bir oluşturucu seçer; ürün doğrulanıp aynı işlemde SQLite’a yazılır.',
@@ -29,6 +31,8 @@ PATTERNS=[
      'file':'patterns/factory_method.py','source':BookCreator,'diagram':'uml-factory.svg'},
     {'id':'adapter','name':'Adapter','category':'Yapısal','icon':'loans',
      'definition':'Uyumsuz bir dış arayüzü, istemcinin beklediği ortak sözleşmeye dönüştürür.',
+     'purpose':'İki katalog sağlayıcısının verisini tek kitap formunda kullanabilmek.',
+     'scenario':'Bir sağlayıcı seçin. Örnek kaynak JSON’daki başlık ve yazarın uyarlanmış verideki title ve author alanlarına aktarımını izleyin.',
      'problem':'Google Books cilt verisi, Open Library eser ve baskı verisi döndürür. Uygulama ortak kitap alanlarını bekler.',
      'solution':'GoogleBooksAdapter ve OpenLibraryAdapter, BookDataProvider sözleşmesine uyar ve kendi HTTP istemcisinin verisini BookImportData biçimine dönüştürür.',
      'usage':'Kitap Keşfet araması ve kitap ayrıntısı adaptörlerden geçer. İçe aktarma formu Factory Method ile kaydedilir.',
@@ -38,6 +42,8 @@ PATTERNS=[
      'file':'patterns/adapter.py','source':GoogleBooksAdapter.adapt,'diagram':'uml-adapter.svg'},
     {'id':'strategy','name':'Strategy','category':'Davranışsal','icon':'chart',
      'definition':'Değiştirilebilir algoritmaları ortak arayüz arkasında toplar; bağlam çalışma sırasında strateji değiştirebilir.',
+     'purpose':'Üye türüne göre gecikme tarifesini aynı hesaplayıcı üzerinde değiştirmek.',
+     'scenario':'Beş gün girin. Başlangıç tarifeleriyle Öğrenci 10 TL, Öğretmen 5 TL, Normal Üye 25 TL öder.',
      'problem':'Üyelik türüne göre farklı gecikme ücretleri tek bir büyük koşul bloğuna dönüşebilir.',
      'solution':'PenaltyCalculator, ücrete PenaltyStrategy üzerinden erişir; StudentPenalty, TeacherPenalty ve StandardPenalty farklı algoritmaları uygular.',
      'usage':'İade anında üyelik türü SQLite’tan okunur. Kesin tutar hesaplanıp kuruş olarak iadeyle aynı işlemde kaydedilir.',
@@ -47,6 +53,8 @@ PATTERNS=[
      'file':'patterns/strategy.py','source':PenaltyCalculator,'diagram':'uml-strategy.svg'},
     {'id':'observer','name':'Observer','category':'Davranışsal','icon':'bell',
      'definition':'Bir konudaki değişimi, abone olmuş gözlemcilere ortak bir güncelleme arayüzüyle bildirir.',
+     'purpose':'Kitap kullanılabilir olduğunda rezervasyon sahibine otomatik bildirim göndermek.',
+     'scenario':'Rezervasyon, iade ve bildirimi dene düğmesine basın. Bekleyen üyeye iadenin ardından kaydedilen bildirimi görün.',
      'problem':'İade hizmetinin her rezervasyon sahibinin bildirim mantığını bilmesi sorumlulukları birbirine bağlar.',
      'solution':'BookAvailabilitySubject abone listesini yönetir; MemberObserver.update() NotificationService üzerinden mesaj kaydeder.',
      'usage':'İade veya stok artışında aboneler SQLite’tan kronolojik yüklenir. Bildirim ve iade aynı işlemde kesinleşir; rezervasyon başına tek mesaj vardır.',
@@ -107,7 +115,7 @@ def demo(pattern_id):
                 total_copies=1, created_at='', shelf_location='E-01' if kind=='physical' else None,
                 file_url=None, managed_media=kind!='physical',
             )
-            result={'id':pattern_id,'lines':[f'Oluşturucu: {CREATORS[kind].__name__}',f'Ürün: {type(book).__name__}',f'Tür: {book.type_label}','Ürüne özgü doğrulama başarılı; yeni kayıt oluşturulmadı.']}
+            result={'id':pattern_id,'book_type':kind,'lines':[f'Oluşturucu: {CREATORS[kind].__name__}',f'Ürün: {type(book).__name__}',f'Tür: {book.type_label}','Ürüne özgü doğrulama başarılı; yeni kayıt oluşturulmadı.']}
         elif pattern_id=='adapter':
             row=get_db().execute('SELECT * FROM books ORDER BY id LIMIT 1').fetchone()
             if row is None:

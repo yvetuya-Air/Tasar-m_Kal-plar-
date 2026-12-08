@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 from models.book import AudioBook, Book, PhysicalBook, EBook
 
 
+# GoF role: Factory Method — Creator: yaratma sözleşmesi ve ortak hazırlama akışı.
 class BookCreator(ABC):
     @abstractmethod
     def create_book(self, **data) -> Book:
@@ -14,16 +15,19 @@ class BookCreator(ABC):
         return book
 
 
+# GoF role: Factory Method — ConcreteCreator: PhysicalBook üretir.
 class PhysicalBookCreator(BookCreator):
     def create_book(self, **data) -> Book:
         return PhysicalBook(**{**data, 'book_type': 'physical'})
 
 
+# GoF role: Factory Method — ConcreteCreator: EBook üretir.
 class EBookCreator(BookCreator):
     def create_book(self, **data) -> Book:
         return EBook(**{**data, 'book_type': 'ebook'})
 
 
+# GoF role: Factory Method — ConcreteCreator: AudioBook üretir.
 class AudioBookCreator(BookCreator):
     def create_book(self, **data) -> Book:
         return AudioBook(**{**data, 'book_type': 'audio'})

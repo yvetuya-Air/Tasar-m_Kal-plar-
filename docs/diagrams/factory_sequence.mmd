@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor Admin as Yönetici
+    participant Service as book_service
+    participant Creator as ConcreteBookCreator
+    participant Book as ConcreteBook
+    participant DB as SQLite
+    Admin->>Service: Kitap ekleme alanları / kitap türü
+    Service->>Service: Ortak alanları doğrula
+    Service->>Creator: prepare_book(data)
+    Creator->>Creator: create_book(data) [override]
+    Creator->>Book: yeni ürün
+    Creator->>Book: validate_details()
+    Book-->>Service: doğrulanmış kitap
+    Service->>DB: ISBN/kategori ve kayıt işlemi
+    DB-->>Admin: kayıt sonucu

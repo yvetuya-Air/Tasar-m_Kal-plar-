@@ -34,6 +34,7 @@ def phrase(value):
     return '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
+# GoF role: Adapter — Adapter: Open Library verisini dönüştürür.
 class OpenLibraryAdapter(BookDataProvider):
     def __init__(self, api: OpenLibraryAPI):
         self.api = api

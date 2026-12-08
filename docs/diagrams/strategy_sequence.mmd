@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor Staff as İade işlemi
+    participant Loan as loan_service
+    participant Calc as PenaltyCalculator
+    participant Strategy as PenaltyStrategy
+    participant DB as SQLite
+    Staff->>Loan: kitabı iade et
+    Loan->>DB: üye türü ve son teslim tarihi
+    DB-->>Loan: kayıtlar
+    Loan->>Calc: PenaltyCalculator(seçilen strateji)
+    Loan->>Calc: calculate(due_on, returned_on)
+    Calc->>Calc: overdue_days(...)
+    Calc->>Strategy: calculate(days_late)
+    Strategy-->>Calc: Decimal(TL)
+    Calc-->>Loan: ceza tutarı
+    Loan->>DB: iade ve tutarı kaydet (transaction)
+    DB-->>Staff: sonuç

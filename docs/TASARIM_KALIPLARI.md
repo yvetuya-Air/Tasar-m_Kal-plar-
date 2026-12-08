@@ -1,8 +1,10 @@
 # Tasarım Kalıplarının Akademik İncelemesi
 
+[Kalıp Haritası — özet tablo ve sıralama diyagramları](KALIP_HARITASI.md)
+
 **Ders:** EBLG443 — Tasarım Kalıpları
 
-**Proje:** Kütüphane Yönetim Sistemi V2.0 · Aşama 22
+**Proje:** Kütüphane Yönetim Sistemi · Proje Gelişimi 1
 
 Eğitim paneli üç gerçek kitap oluşturucusunu çalıştırır. Adapter iki farklı sağlayıcı biçimindeki örnek JSON’u ortak modele dönüştürür. Strategy gecikme günü ve üye türü seçimine göre üç stratejiyi karşılaştırır. Observer rezervasyon, gerçek iade hizmeti ve otomatik bildirimi yalıtılmış bellek veritabanında çalıştırır. [Factory Method UML](diagrams/factory_method.mmd) · [Adapter UML](diagrams/adapter.mmd)
 
@@ -56,6 +58,12 @@ classDiagram
         +shelf_location
         +file_url
         +created_at
+        +cover_url
+        +description
+        +publisher
+        +publication_year
+        +language
+        +managed_media
         +type_label()
         +validate_details()
         +from_row(row)
@@ -65,6 +73,10 @@ classDiagram
         +validate_details()
     }
     class EBook {
+        +type_label()
+        +validate_details()
+    }
+    class AudioBook {
         +type_label()
         +validate_details()
     }
@@ -79,13 +91,19 @@ classDiagram
     class EBookCreator {
         +create_book(data)
     }
+    class AudioBookCreator {
+        +create_book(data)
+    }
     Book <|-- PhysicalBook
     Book <|-- EBook
+    Book <|-- AudioBook
     BookCreator <|-- PhysicalBookCreator
     BookCreator <|-- EBookCreator
+    BookCreator <|-- AudioBookCreator
     BookCreator ..> Book : ürün sözleşmesi
     PhysicalBookCreator ..> PhysicalBook : oluşturur
     EBookCreator ..> EBook : oluşturur
+    AudioBookCreator ..> AudioBook : oluşturur
 ```
 
 Kaynak: [patterns/factory_method.py](../patterns/factory_method.py), `BookCreator`.
@@ -116,6 +134,14 @@ Kaynak: [patterns/factory_method.py](../patterns/factory_method.py), `EBookCreat
 class EBookCreator(BookCreator):
     def create_book(self, **data) -> Book:
         return EBook(**{**data, 'book_type': 'ebook'})
+```
+
+Kaynak: [patterns/factory_method.py](../patterns/factory_method.py), `AudioBookCreator`.
+
+```python
+class AudioBookCreator(BookCreator):
+    def create_book(self, **data) -> Book:
+        return AudioBook(**{**data, 'book_type': 'audio'})
 ```
 
 <!-- END:factory -->
@@ -172,18 +198,23 @@ classDiagram
         +get_volume(volume_id)
     }
     class OpenLibraryAPI {
+        +__init__(http)
         +search_works(query, page, limit)
         +get_work(work_id)
-    }
-    class OpenLibraryAdapter {
-        +search_page(title, author, isbn, page)
-        +get_book(source_id)
     }
     class GoogleBooksAdapter {
         +__init__(api)
         +search_books(title, author, isbn)
+        +search_page(title, author, isbn, page)
         +get_book(source_id)
         +adapt(item)
+    }
+    class OpenLibraryAdapter {
+        +__init__(api)
+        +search_books(title, author, isbn)
+        +search_page(title, author, isbn, page)
+        +adapt(work_id, doc, requested_isbn)
+        +get_book(source_id)
     }
     class BookImportData {
         +source_id
@@ -192,7 +223,16 @@ classDiagram
         +isbn
         +thumbnail
         +warnings
+        +description
+        +publisher
+        +publication_year
+        +language
+        +publication_date
         +to_form()
+    }
+    class BookSearchPage {
+        +books
+        +has_next
     }
     BookDataProvider <|-- GoogleBooksAdapter
     BookDataProvider <|-- OpenLibraryAdapter
@@ -200,12 +240,17 @@ classDiagram
     OpenLibraryAdapter --> OpenLibraryAPI : api
     GoogleBooksAdapter ..> BookImportData : dönüştürür
     OpenLibraryAdapter ..> BookImportData : dönüştürür
+    BookSearchPage o-- BookImportData : sonuçlar
 ```
 
 Kaynak: [patterns/adapter.py](../patterns/adapter.py), `BookDataProvider`.
 
 ```python
 class BookDataProvider(ABC):
+    @abstractmethod
+    def search_page(self, *, title='', author='', isbn='', page=1) -> BookSearchPage:
+        """Sayfalı arama sonuçları."""
+
     @abstractmethod
     def search_books(self, *, title='', author='', isbn='') -> list[BookImportData]:
         """İç uygulama biçiminde arama sonuçları."""
@@ -226,11 +271,18 @@ class BookImportData:
     isbn: str
     thumbnail: str | None
     warnings: tuple[str, ...]
+    description: str = ''
+    publisher: str = ''
+    publication_year: int | None = None
+    language: str = ''
+    publication_date: str = ''
 
     def to_form(self):
         return {'title':self.title, 'author':self.author, 'isbn':self.isbn,
                 'book_type':'physical','total_copies':1,'category_id':'',
-                'shelf_location':'','file_url':''}
+                'shelf_location':'','file_url':'', 'cover_url':self.thumbnail,
+                'description':self.description, 'publisher':self.publisher,
+                'publication_year':self.publication_year, 'language':self.language}
 ```
 
 Kaynak: [patterns/adapter.py](../patterns/adapter.py), `GoogleBooksAdapter.adapt`.
@@ -238,7 +290,6 @@ Kaynak: [patterns/adapter.py](../patterns/adapter.py), `GoogleBooksAdapter.adapt
 ```python
     def adapt(self, item):
         info = item.get('volumeInfo')
-        warnings = []
         if not isinstance(info,dict):
             info = {}
         title = info.get('title')
@@ -255,14 +306,14 @@ Kaynak: [patterns/adapter.py](../patterns/adapter.py), `GoogleBooksAdapter.adapt
             if kind in ('ISBN_13','ISBN_10') and valid_isbn(value) and len(value)==(13 if kind=='ISBN_13' else 10):
                 isbns[kind] = value
         isbn = isbns.get('ISBN_13',isbns.get('ISBN_10',''))
-        for value,message in ((title,'Başlık eksik; kaydetmeden önce doldurun.'),(author,'Yazar eksik; kaydetmeden önce doldurun.'),(isbn,'Geçerli ISBN bulunamadı; isterseniz elle ekleyin.')):
-            if not value:
-                warnings.append(message)
-        if len(title)>200 or len(author)>160:
-            warnings.append('Başlık veya yazar alanı çok uzun; kaydetmeden önce kısaltın.')
         links = info.get('imageLinks')
         thumbnail = safe_thumbnail(links.get('thumbnail') or links.get('smallThumbnail')) if isinstance(links,dict) else None
-        return BookImportData(item['id'],title,author,isbn,thumbnail,tuple(warnings))
+        date = clean_text(info.get('publishedDate'), 32)
+        year = publication_year(date)
+        return BookImportData(
+            item['id'], title, author, isbn, thumbnail, import_warnings(title, author, isbn),
+            clean_text(info.get('description'), 10000), clean_text(info.get('publisher'), 200),
+            year, clean_text(info.get('language'), 50), date if year else '')
 ```
 
 <!-- END:adapter -->
@@ -275,11 +326,25 @@ Kaynaklar: [Adapter](../patterns/adapter.py), [HTTP istemcisi](../services/googl
 
 Seçilen kayıt API'den kimliğiyle yeniden okunur, sonra BookImportData.to_form ile forma aktarılır. Kayıt henüz oluşmaz. Kullanıcı eksikleri düzeltir, tür/adet/raf veya dosya adresini belirler ve Factory Method üzerinden kaydeder. ISBN-10/13 eşdeğer tekrarları book_service tarafından reddedilir.
 
-HTTP istemcisi bağlantı/okuma için 3/8 saniye zaman aşımı kullanır ve yönlendirme izlemez. Kota, erişim reddi, bulunamayan kayıt, bağlantı ve geçersiz yanıt ayrı mesajlara çevrilir. Anahtar `.env` üzerinden yalnız sunucuda tutulur. Otomatik yeniden deneme/kota aşma mekanizması yoktur. Son canlı deneme kota nedeniyle engellendi; başarılı canlı aktarım iddia edilmez.
+HTTP istemcisi bağlantı/okuma için 3/8 saniye zaman aşımı kullanır ve yönlendirme izlemez. Kota, erişim reddi, bulunamayan kayıt, bağlantı ve geçersiz yanıt ayrı mesajlara çevrilir. Anahtar `.env` üzerinden yalnız sunucuda tutulur. Otomatik yeniden deneme/kota aşma mekanizması yoktur. 20 Kasım 2026 canlı denemesinde iki sağlayıcıya da bağlantı kurulamadı. Taklit HTTP yanıtıyla ayrıntı, form ve SQLite kaydı doğrulandı.
+
+### Örnek veri dönüşümü
+
+Eğitim için hazırlanan Google Books yanıtı:
+
+```json
+{"id":"demo-1","volumeInfo":{"title":"Örnek Kitap","authors":["Örnek Yazar"],"industryIdentifiers":[{"type":"ISBN_13","identifier":"9780306406157"}]}}
+```
+
+Uyarlanan BookImportData nesnesinden seçili alanlar:
+
+```json
+{"source_id":"demo-1","title":"Örnek Kitap","author":"Örnek Yazar","isbn":"9780306406157"}
+```
 
 ### Avantajlar ve dezavantajlar
 
-Dış şema bağımlılığı tek yerde kalır; eksik alanlar ve güvenli kapak dönüşümü merkezileşir, HTTP sınırı kolay taklit edilir. Sağlayıcının şema değişimi adaptörü etkiler; internet, erişim ve kota kontrolü dış servistedir. Önizleme sırasında ek HTTP çağrısı gerekir; kapak kalıcı kitap alanı olarak saklanmaz.
+Dış şema bağımlılığı tek yerde kalır; eksik alanlar ve güvenli kapak dönüşümü merkezileşir, HTTP sınırı kolay taklit edilir. Sağlayıcının şema değişimi adaptörü etkiler; internet, erişim ve kota kontrolü dış servistedir. Önizleme sırasında ek HTTP çağrısı gerekir; kapak adresi kitap kaydının meta verisinde saklanır.
 
 ### İlgili testler
 
@@ -447,6 +512,10 @@ classDiagram
         +__init__(db)
         +publish_availability(book_id)
         +notify_reserved_member(reservation_id, book_id, title)
+        +allows(member_id, kind)
+        +publish(kind, event_key, message, member_ids)
+        +store_event(member_id, kind, key, message)
+        +expire_holds(book_id)
     }
     Subject <|-- BookAvailabilitySubject
     Observer <|-- MemberObserver

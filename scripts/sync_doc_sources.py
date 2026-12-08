@@ -9,8 +9,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 FILES = ['models/book.py', 'patterns/factory_method.py', 'patterns/adapter.py',
-         'patterns/strategy.py', 'patterns/observer.py',
-         'services/google_books_api.py', 'services/notification_service.py']
+         'patterns/open_library_adapter.py', 'patterns/strategy.py', 'patterns/observer.py',
+         'services/google_books_api.py', 'services/open_library_api.py',
+         'services/notification_service.py']
 
 
 def sources():
@@ -98,11 +99,16 @@ def main():
     args = parser.parse_args()
     classes = sources()
     specs = {
-        'factory': (['Book', 'PhysicalBook', 'EBook', 'BookCreator', 'PhysicalBookCreator', 'EBookCreator'],
-                    ['BookCreator ..> Book : ürün sözleşmesi', 'PhysicalBookCreator ..> PhysicalBook : oluşturur', 'EBookCreator ..> EBook : oluşturur'],
-                    ['BookCreator', 'PhysicalBookCreator', 'EBookCreator']),
-        'adapter': (['BookDataProvider', 'GoogleBooksAPI', 'GoogleBooksAdapter', 'BookImportData'],
-                    ['GoogleBooksAdapter --> GoogleBooksAPI : api', 'GoogleBooksAdapter ..> BookImportData : dönüştürür'],
+        'factory': (['Book', 'PhysicalBook', 'EBook', 'AudioBook', 'BookCreator',
+                     'PhysicalBookCreator', 'EBookCreator', 'AudioBookCreator'],
+                    ['BookCreator ..> Book : ürün sözleşmesi', 'PhysicalBookCreator ..> PhysicalBook : oluşturur',
+                     'EBookCreator ..> EBook : oluşturur', 'AudioBookCreator ..> AudioBook : oluşturur'],
+                    ['BookCreator', 'PhysicalBookCreator', 'EBookCreator', 'AudioBookCreator']),
+        'adapter': (['BookDataProvider', 'GoogleBooksAPI', 'OpenLibraryAPI', 'GoogleBooksAdapter',
+                     'OpenLibraryAdapter', 'BookImportData', 'BookSearchPage'],
+                    ['GoogleBooksAdapter --> GoogleBooksAPI : api', 'OpenLibraryAdapter --> OpenLibraryAPI : api',
+                     'GoogleBooksAdapter ..> BookImportData : dönüştürür',
+                     'OpenLibraryAdapter ..> BookImportData : dönüştürür', 'BookSearchPage o-- BookImportData : sonuçlar'],
                     ['BookDataProvider', 'BookImportData']),
         'strategy': (['PenaltyStrategy', 'StudentPenalty', 'TeacherPenalty', 'StandardPenalty', 'PenaltyCalculator'],
                      ['PenaltyCalculator --> PenaltyStrategy : değiştirilebilir strateji'],
@@ -126,7 +132,7 @@ def main():
         blocks[key] = '```mermaid\n' + diagram + '```\n\n' + examples_text
     er = er_diagram()
     outputs['docs/diagrams/er.mmd'] = er
-    # Anciens liens conservés dans les documents des étapes précédentes.
+    # Önceki belgelerdeki bağlantıları koru.
     outputs['docs/diagrams/veritabani.mmd'] = er
     outputs['docs/diagrams/factory_method.mmd'] = outputs['docs/diagrams/factory.mmd']
     blocks['er'] = '```mermaid\n' + er + '```'

@@ -2,12 +2,14 @@
 from abc import ABC, abstractmethod
 
 
+# GoF role: Observer — Observer: update sözleşmesi.
 class Observer(ABC):
     @abstractmethod
     def update(self, book_id, title):
         """Konu değiştiğinde çağrılır."""
 
 
+# GoF role: Observer — Subject: abonelik ve yayın sözleşmesi.
 class Subject(ABC):
     @abstractmethod
     def attach(self, observer: Observer):
@@ -22,6 +24,7 @@ class Subject(ABC):
         pass
 
 
+# GoF role: Observer — ConcreteSubject: kitap kullanılabilirliği yayıncısı.
 class BookAvailabilitySubject(Subject):
     def __init__(self, book_id, title):
         self.book_id = book_id
@@ -43,6 +46,7 @@ class BookAvailabilitySubject(Subject):
         return sum(bool(observer.update(self.book_id,self.title)) for observer in tuple(self._observers))
 
 
+# GoF role: Observer — ConcreteObserver: rezervasyon için bildirim.
 class MemberObserver(Observer):
     def __init__(self, reservation_id, notification_service):
         self.reservation_id = reservation_id

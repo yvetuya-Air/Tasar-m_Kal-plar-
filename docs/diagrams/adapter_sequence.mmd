@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor User as Üye / Yönetici
+    participant Route as Arama rotası
+    participant Target as BookDataProvider (Adapter)
+    participant API as Dış katalog API
+    participant DTO as BookImportData
+    User->>Route: başlık / yazar / ISBN araması
+    Route->>Target: search_page(...)
+    Target->>API: sağlayıcıya özgü HTTP isteği
+    API-->>Target: harici JSON
+    Target->>DTO: adapt / normalize et
+    DTO-->>Route: ortak kitap verisi
+    Route-->>User: arama sonuçları
+    Note over User,DTO: İçe aktarmak için yönetici ayrıca formu tamamlar ve kaydeder

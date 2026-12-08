@@ -4,9 +4,9 @@
 
 Sunucuyu durdurun, SQLite dosyasının [yedekleme komutuyla](GUVENLIK.md) yedeğini alın ve `init-db` ile `check-db` çalıştırın. Dijital dosyalar yeni yedeklerde SQLite verisiyle birlikte tutulur. Var olan kurulumda `seed-demo` komutunu çalıştırmanız gerekmez.
 
-12. aşamada aynı kurulum sırası yeni `.test-tmp/release-install` ortamı ve temiz kaynak kopyasında tekrar doğrulanmıştır: bağımlılık kurulumu, pip check ve 12 CLI/giriş/sayfa denetimi başarılıdır. [Gerçek kurulum kaydı](audit/setup-stage12.json). İkinci fiziksel bilgisayar ve Linux/macOS üzerinde çalıştırma iddia edilmez. [GitHub komutları ve teslim durumu](GITHUB_YAYINLAMA.md).
+20 Kasım 2026 tarihinde temiz kaynak kopyasında Python 3.13.2 ve mevcut sanal ortamla 12 kurulum, giriş ve sayfa adımı başarıyla doğrulandı. Yeni sanal ortam oluşturuldu, ancak paket kaynağı Flask için kullanılabilir dağıtım döndürmedi. Linux/macOS ve GitHub üzerinden klonlama bu teslimde doğrulama kapsamı dışında kaldı. [Kurulum kaydı](audit/setup-stage443.json) · [GitHub komutları](GITHUB_YAYINLAMA.md).
 
-**EBLG443 — Tasarım Kalıpları · Kütüphane Yönetim Sistemi V2.0 · Aşama 23**
+**EBLG443 — Tasarım Kalıpları · Kütüphane Yönetim Sistemi · Proje Gelişimi 1**
 
 ## 1. Sistem gereksinimleri
 
@@ -43,7 +43,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Etkinleştirme zorunlu değildir; açık Python yolu PowerShell yürütme ilkesini değiştirmez. İsteğe bağlı `.\.venv\Scripts\Activate.ps1` kullanılabilir. [requirements.txt](../requirements.txt) sürüm aralıkları belirtir; kilit dosyası değildir. [Son test ortamı sürümleri](audit/dependencies-stage10.json) ayrıca saklanır.
+Etkinleştirme zorunlu değildir; açık Python yolu PowerShell yürütme ilkesini değiştirmez. İsteğe bağlı `.\.venv\Scripts\Activate.ps1` kullanılabilir. [requirements.txt](../requirements.txt) sürüm aralıkları belirtir; kilit dosyası değildir. [Teslim test ortamı sürümleri](audit/dependencies-stage443.json) ayrıca saklanır.
 
 ## 5. Ortam değişkenlerinin ayarlanması
 
@@ -75,7 +75,7 @@ Boş yerel gösterim kurulumu için sıralı komutlar:
 .\.venv\Scripts\python.exe -m flask --app app:create_app check-db
 ```
 
-`init-db` sekiz tablo, indeks, görünüm ve tetikleyicileri hazırlar; kayıt silmez. Eski users tablosunda eksikse session_version ekler. `seed-demo` yalnız boş veritabanını kabul eder; işaretli küme zaten varsa tekrar yüklemez. `demo-accounts` gösterim işaretini gerektirir ve ilk hazırlamadan sonra parolaları değiştirmez. Yalnız init-db çalıştırılmış boş sistemde giriş hesabı yoktur; herkese açık kayıt veya üretim hesabı oluşturma CLI'si bulunmaz.
+`init-db` SQLite tablolarını, indeksleri, görünümleri ve tetikleyicileri hazırlar. Mevcut kayıtları korur. Eski users tablosunda eksikse session_version ekler. `seed-demo` yalnız boş veritabanını kabul eder; işaretli küme zaten varsa tekrar yüklemez. `demo-accounts` gösterim işaretini gerektirir ve ilk hazırlamadan sonra parolaları değiştirmez. Yalnız init-db çalıştırılmış boş sistemde giriş hesabı yoktur; herkese açık kayıt veya üretim hesabı oluşturma CLI'si bulunmaz.
 
 | Rol | Kullanıcı adı | Yalnız yerel gösterim parolası |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ POSIX komutları yol karşılıklarıdır; bu aşamada Linux/macOS üzerinde yü
 .\.venv\Scripts\python.exe scripts/check_docs.py
 ```
 
-Test verisi `.test-tmp` altındadır; ana veritabanını temizlemek gerekmez. Gerçek sonuçlar ve isteğe bağlı tarayıcı kurulumu [TEST.md](TEST.md), kurulum doğrulaması [belgeleme raporundadır](DOKUMANTASYON.md).
+Test verisi `.test-tmp` altındadır; ana veritabanını temizlemek gerekmez. Gerçek sonuçlar ve isteğe bağlı tarayıcı kurulumu [TEST.md](TEST.md), kurulum doğrulaması [teslim kaydındadır](audit/setup-stage443.json).
 
 ## 9. Olası hatalar ve çözümleri
 
@@ -134,6 +134,7 @@ Test verisi `.test-tmp` altındadır; ana veritabanını temizlemek gerekmez. Ge
 | --- | --- |
 | ERR_CONNECTION_REFUSED | Sunucu kapalı/farklı portta. run başlatın; terminalde gösterilen adresi açın. |
 | 404 | Yanlış yol/eski süreç. /giris veya /panel kullanın; proje kökünden yeniden başlatın. |
+| pip: No matching distribution found | Python sürümünü ve paket indeksine ağ erişimini kontrol edin. |
 | ModuleNotFoundError | Yanlış Python. .venv içindeki açık yorumlayıcıyla pip install ve run kullanın. |
 | SQLite 503 / no such table | init-db eksik veya dosya erişilemiyor. Yedekleyip init-db, check-db çalıştırın; yazma iznini kontrol edin. |
 | 401 | Hatalı giriş veya pasif hesap. Demo için seed-demo sonrasında demo-accounts gereklidir. |

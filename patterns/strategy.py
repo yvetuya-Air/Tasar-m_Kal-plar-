@@ -9,30 +9,35 @@ def validate_days(days_late):
         raise ValueError('Gecikme günü negatif olmayan bir tamsayı olmalıdır.')
 
 
+# GoF role: Strategy — Strategy: ceza hesaplama arayüzü.
 class PenaltyStrategy(ABC):
     @abstractmethod
     def calculate(self, days_late: int) -> Decimal:
         """TL cinsinden, kesin ondalıklı ceza tutarı."""
 
 
+# GoF role: Strategy — ConcreteStrategy: öğrenci cezası.
 class StudentPenalty(PenaltyStrategy):
     def calculate(self, days_late):
         validate_days(days_late)
         return Decimal('2.00') * days_late
 
 
+# GoF role: Strategy — ConcreteStrategy: öğretmen cezası.
 class TeacherPenalty(PenaltyStrategy):
     def calculate(self, days_late):
         validate_days(days_late)
         return Decimal('1.00') * days_late
 
 
+# GoF role: Strategy — ConcreteStrategy: standart üye cezası.
 class StandardPenalty(PenaltyStrategy):
     def calculate(self, days_late):
         validate_days(days_late)
         return Decimal('5.00') * days_late
 
 
+# GoF role: Strategy — Context: seçilebilir strateji ile hesaplar.
 class PenaltyCalculator:
     def __init__(self, strategy: PenaltyStrategy):
         self.set_strategy(strategy)
