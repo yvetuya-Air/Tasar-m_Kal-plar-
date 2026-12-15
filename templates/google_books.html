@@ -4,7 +4,7 @@
 {% set search_endpoint = 'google_books.discover' if discovery else 'google_books.search' %}
 {% set detail_endpoint = 'google_books.detail' if discovery else 'google_books.preview' %}
 <a href="{{ url_for('books.index') }}">← Kitaplara dön</a>
-<div class="page-heading"><div><h1>Kitap Keşfet</h1><p>Google Books ve Open Library kataloglarında arayın.</p></div></div>
+<div class="page-heading"><div><h1>Kitap Keşfet</h1><p>Google Books, Open Library{% if g.user.role == 'admin' %} ve Yerel CSV{% endif %} kataloglarında arayın.</p></div></div>
 <section class="panel google-search"><form method="post" action="{{ url_for(search_endpoint) }}" class="book-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field"><label for="search-title">Kitap adı</label><input id="search-title" name="title" value="{{ values.get('title','') }}" maxlength="200" placeholder="Örneğin: Nutuk"></div>

@@ -1,10 +1,10 @@
 # Kütüphane Yönetim Sistemi
 
-**EBLG443 — Tasarım Kalıpları · Proje Gelişimi 1 · 23 Kasım 2026 teslimi**
+**EBLG443 — Tasarım Kalıpları · Proje Değişikliği 1 · Adapter ve Command**
 
 ## Proje hakkında ve amacı
 
-Kütüphane Yönetim Sistemi, kitap ve üye kayıtlarını, ödünç işlemlerini ve rezervasyonları tek bir arayüzden yönetir. Dersin amacı Factory Method, Adapter, Strategy ve Observer kalıplarını çalışan iş akışlarında göstermektir.
+Kütüphane Yönetim Sistemi, kitap ve üye kayıtlarını, ödünç işlemlerini ve rezervasyonları tek bir arayüzden yönetir. Dersin amacı Factory Method, Adapter, Strategy, Observer ve Command kalıplarını çalışan iş akışlarında göstermektir.
 
 - [Kurulum kılavuzu](docs/KURULUM.md)
 - [Test raporu ve tekrar çalıştırma komutları](docs/TEST.md)
@@ -20,14 +20,24 @@ Python 3.11+, Flask, Jinja2, SQLite, HTML/CSS/JavaScript ve pytest kullanılır.
 - Fiziksel, elektronik ve sesli kitap kaydı. Üye ekleme, güncelleme ve hesap etkinliği yönetimi.
 - Ödünç verme, iade, rezervasyon, üye türüne göre gecikme cezası ve uygulama içi bildirim.
 - Kitap Keşfet üzerinden Google Books veya Open Library araması ve yönetici tarafından içe aktarma.
-- Dört kalıp için UML, gerçek kod ve tekrar çalıştırılabilen gösterimler.
+- Yönetici için yerel CSV kataloğu ve kitap düzenleme geçmişi.
+
+## Proje Değişikliği 1 uygulaması
+
+Mevcut kurulumda sunucuyu başlatmadan önce `python -m flask --app app:create_app init-db` çalıştırın. Bu komut kayıtları koruyarak geçmiş tablosunu ve tetikleyiciyi ekler.
+
+1. Yönetici olarak **Kitaplar → Kitap Keşfet → Yerel CSV** yolunu izleyin. “Pusula” arayın, ayrıntılardan içe aktarın, raf konumunu girip kaydedin.
+2. Kitabı düzenleyin, adını değiştirip kaydedin ve düzenleme ekranını yeniden açın. **Geri al** ve **Yinele** düğmelerini deneyin. Yalnızca ad, yazar ve açıklama geri alınır.
+
+[Örnek katalog](data/catalog.csv) UTF-8 veya BOM'lu UTF-8 ve virgül ayırıcı kullanır. Zorunlu sütunlar `title`, `author`, `isbn` alanlarıdır. İsteğe bağlı alanlar `description`, `publisher`, `publication_date`, `publication_year`, `language`, `thumbnail` veya `cover_url` olabilir. Sunucu yolu `CSV_CATALOG_PATH` ile belirlenir. [Seçim gerekçesi ve UML](docs/TASARIM_KALIPLARI.md).
 
 ## Kullanılan tasarım kalıpları
 
 | Kalıp | Uygulamadaki görevi | Kaynak |
 | --- | --- | --- |
 | Factory Method | Kitap türüne göre uygun ürün ve doğrulama akışını seçer. | [factory_method.py](patterns/factory_method.py) |
-| Adapter | Dış katalog yanıtlarını BookImportData modeline dönüştürür. | [Google Books](patterns/adapter.py), [Open Library](patterns/open_library_adapter.py) |
+| Adapter | Dış katalog yanıtlarını BookImportData modeline dönüştürür. | [Google Books](patterns/adapter.py), [Open Library](patterns/open_library_adapter.py), [CSV](patterns/csv_catalog_adapter.py) |
+| Command | Kitap düzenlemelerini geri alır ve yineler. | [Komutlar](patterns/command.py), [Alıcı](services/book_service.py) |
 | Strategy | Gecikme cezasını üye türüne göre hesaplar. Başlangıç tarifeleri öğrenci 2, öğretmen 1 ve normal üye 5 TL/gündür. | [strategy.py](patterns/strategy.py) |
 | Observer | Kitap uygun hâle geldiğinde rezervasyon sahibine bildirim kaydeder. | [observer.py](patterns/observer.py) |
 
@@ -78,4 +88,4 @@ Görüntüler ayrı SQLite gösterim verisiyle çalışan uygulamadan alınmış
 
 ## Geliştirme durumu
 
-Akademik teslim, V2.0 geliştirme dalındaki f81a939 sürümüne dayanır. Var olan özellikler korunur. Teslim değişiklikleri kalıp sayfası, UML ve doğrulama belgelerine odaklanır. [GitHub yayınlama adımları](docs/GITHUB_YAYINLAMA.md).
+Önceki Proje Gelişimi 1 teslimi, V2.0 geliştirme dalındaki f81a939 sürümüne dayanır. Var olan özellikler korunur. Teslim değişiklikleri kalıp sayfası, UML ve doğrulama belgelerine odaklanır. [GitHub yayınlama adımları](docs/GITHUB_YAYINLAMA.md).

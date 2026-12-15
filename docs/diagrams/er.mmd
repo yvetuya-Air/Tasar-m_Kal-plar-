@@ -6,6 +6,15 @@ erDiagram
         text details
         text created_at
     }
+    book_history {
+        integer book_id PK, FK
+        integer user_id FK
+        text version
+        text undo_json
+        text redo_json
+    }
+    books ||--o| book_history : book_id
+    users ||--o{ book_history : user_id
     book_media {
         integer book_id PK
         text mime

@@ -30,6 +30,16 @@ classDiagram
         +adapt(work_id, doc, requested_isbn)
         +get_book(source_id)
     }
+    class CsvCatalogAdapter {
+        +csv_path
+        +search_page(title, author, isbn, page)
+        +search_books(title, author, isbn)
+        +get_book(source_id)
+        +adapt(source_id, row)
+    }
+    BookDataProvider <|-- CsvCatalogAdapter
+    CsvCatalogAdapter --> DictReader : yerel CSV
+    CsvCatalogAdapter ..> BookImportData : dönüştürür
     class BookImportData {
         +source_id
         +title

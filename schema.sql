@@ -165,4 +165,16 @@ CREATE TRIGGER IF NOT EXISTS protect_reservation_update BEFORE UPDATE ON reserva
  SELECT CASE WHEN NEW.book_id!=OLD.book_id OR NEW.member_id!=OLD.member_id THEN RAISE(ABORT,'Rezervasyon kimliği değiştirilemez') END;
  SELECT CASE WHEN NEW.status!=OLD.status AND NOT ((OLD.status='active' AND NEW.status IN ('notified','cancelled','fulfilled')) OR (OLD.status='notified' AND NEW.status IN ('cancelled','fulfilled'))) THEN RAISE(ABORT,'Geçersiz rezervasyon geçişi') END;
 END;
+CREATE TABLE IF NOT EXISTS book_history (
+ book_id INTEGER PRIMARY KEY REFERENCES books(id) ON DELETE CASCADE,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ version TEXT NOT NULL, undo_json TEXT NOT NULL, redo_json TEXT NOT NULL
+);
+-- Komut dışı yazımlar eski geçmişi geçersiz kılar. Komut kendi işleminde yeni yığınları kaydeder.
+CREATE TRIGGER IF NOT EXISTS invalidate_book_history AFTER UPDATE OF title,author,description ON books
+WHEN NEW.title IS NOT OLD.title OR NEW.author IS NOT OLD.author OR NEW.description IS NOT OLD.description
+BEGIN
+ UPDATE book_history SET version=lower(hex(randomblob(16))), undo_json='[]', redo_json='[]'
+ WHERE book_id=NEW.id;
+END;
 COMMIT;

@@ -3,11 +3,17 @@ sequenceDiagram
     participant Route as Arama rotası
     participant Target as BookDataProvider (Adapter)
     participant API as Dış katalog API
+    participant CSV as Yerel CSV
     participant DTO as BookImportData
     User->>Route: başlık / yazar / ISBN araması
     Route->>Target: search_page(...)
-    Target->>API: sağlayıcıya özgü HTTP isteği
-    API-->>Target: harici JSON
+    alt Yönetici yerel kataloğu seçti
+        Target->>CSV: Yapılandırılmış dosyayı oku
+        CSV-->>Target: DictReader satırları
+    else Google Books veya Open Library
+        Target->>API: sağlayıcıya özgü HTTP isteği
+        API-->>Target: harici JSON
+    end
     Target->>DTO: adapt / normalize et
     DTO-->>Route: ortak kitap verisi
     Route-->>User: arama sonuçları

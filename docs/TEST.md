@@ -1,3 +1,23 @@
+# Proje Değişikliği 1 test raporu
+
+15 Aralık 2026 tarihinde proje sanal ortamında `python -m pytest -q` çalıştırıldı.
+
+| Aşama | Pytest sonucu |
+| --- | --- |
+| Değişiklik öncesi | 411 passed in 175.01s (0:02:55) |
+| Değişiklik sonrası | 423 passed in 176.28s (0:02:56) |
+
+[Yeni testler](../tests/test_project_change.py) için `python -m pytest -q tests/test_project_change.py` çalıştırın. Şema testinin beklenen tablo listesine `book_history` eklendi.
+
+- **CSV** — UTF-8 ve BOM, bozuk dosya ve satırlar, ISBN eşdeğerliği, sayfalama, sıralamadan bağımsız kimlik, yönetici önizlemesi ve üye erişim engeli.
+- **Command** — Alıcı çağrıları, LIFO sırası, yeni düzenlemede yineleme geçmişinin silinmesi, yönetici ayrımı, eski formun reddi, stok değerinin korunması ve günlük yazımı başarısız olduğunda işlemin geri alınması.
+
+Ek kontroller geçici SQLite dosyalarında yapıldı. Flask test istemcisiyle Pusula araması, ayrıntı, önizleme ve kayıt doğrulandı. 32 düzenleme sonrasında uygulama yeniden oluşturulduğunda 30 komut kaldı. Geri alma ve bütünlük denetimi başarılıydı. İki ayrı bağlantı aynı sürümü eşzamanlı geri almaya çalıştığında yalnızca biri başarılı oldu. Bu ek kontroller 423 testin dışındadır.
+
+Tarayıcıda aynı kitabı iki sekmede açın. İlk sekmede adı değiştirip kaydedin. İkinci sekmede eski formu kaydettiğinizde HTTP 409 beklenir. Sayfayı yenileyip **Geri al** ve **Yinele** düğmelerini kontrol edin. Yeni arayüzün görsel denetimi bu çalıştırmaya dahil değildir.
+
+---
+
 # Proje Gelişimi 1 test raporu
 
 **EBLG443 — Tasarım Kalıpları · 20 Kasım 2026 · Türkiye saati**

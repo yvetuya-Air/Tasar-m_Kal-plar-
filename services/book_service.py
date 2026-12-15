@@ -3,6 +3,7 @@ import sqlite3
 from database import get_db
 from models.book import Book
 from models.isbn import valid_isbn, normalize_isbn, isbn_variants
+from patterns.command import BookCommandManager, HistoryConflict
 from patterns.factory_method import CREATORS
 from patterns.adapter import safe_thumbnail
 from services.notification_service import NotificationService
@@ -73,6 +74,52 @@ def has_history(db, book_id):
     return db.execute('SELECT 1 FROM loans WHERE book_id=? UNION ALL SELECT 1 FROM reservations WHERE book_id=? LIMIT 1', (book_id,book_id)).fetchone() is not None
 
 
+
+def metadata(book):
+    return book.title, book.author, book.description
+
+
+class BookEditService:
+    def __init__(self, db, book_id):
+        self.db = db
+        self.book_id = book_id
+
+    def replace(self, expected, values):
+        result = self.db.execute(
+            """UPDATE books SET title=?, author=?, description=?
+               WHERE id=? AND title=? AND author=? AND description IS ?""",
+            (*values, self.book_id, *expected),
+        )
+        if result.rowcount != 1:
+            raise HistoryConflict('Kitap değişti. Sayfayı yenileyin.')
+
+
+def command_manager(book_id, user_id):
+    db = get_db()
+    if not db.execute("SELECT 1 FROM users WHERE id=? AND role='admin' AND is_active=1",
+                      (user_id,)).fetchone():
+        raise PermissionError
+    return BookCommandManager(db, BookEditService(db, book_id), user_id)
+
+
+def change_history(book_id, user_id, action, version):
+    db = get_db()
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        if get_book(book_id) is None:
+            raise LookupError
+        manager = command_manager(book_id, user_id)
+        manager.check(version)
+        if action == 'undo':
+            manager.undo()
+        elif action == 'redo':
+            manager.redo()
+        else:
+            raise ValueError('Geçersiz işlem.')
+        db.execute('INSERT INTO activity_logs(user_id,action,details) VALUES(?,?,?)',
+                   (user_id, 'book_' + action, f'Kitap #{book_id}'))
+
+
 def save_book(form, user_id, book_id=None, media=None):
     db = get_db()
     try:
@@ -106,7 +153,17 @@ def save_book(form, user_id, book_id=None, media=None):
             values = (book.title,book.author,book.isbn,book.category_id,book.book_type,book.total_copies,book.shelf_location,book.file_url)
             values += (book.cover_url, book.description, book.publisher, book.publication_year, book.language, book.managed_media)
             if existing:
-                db.execute('UPDATE books SET title=?,author=?,isbn=?,category_id=?,book_type=?,total_copies=?,shelf_location=?,file_url=?,cover_url=?,description=?,publisher=?,publication_year=?,language=?,managed_media=? WHERE id=?', (*values,book_id))
+                manager = command_manager(book_id, user_id)
+                manager.check(form.get('history_version', manager.version))
+                if metadata(existing) != metadata(book):
+                    manager.execute(metadata(existing), metadata(book))
+                db.execute(
+                    """UPDATE books SET isbn=?,category_id=?,book_type=?,total_copies=?,shelf_location=?,
+                       file_url=?,cover_url=?,publisher=?,publication_year=?,language=?,managed_media=? WHERE id=?""",
+                    (book.isbn, book.category_id, book.book_type, book.total_copies, book.shelf_location,
+                     book.file_url, book.cover_url, book.publisher, book.publication_year, book.language,
+                     book.managed_media, book_id),
+                )
                 action = 'book_updated'
             else:
                 book_id = db.execute('INSERT INTO books(title,author,isbn,category_id,book_type,total_copies,shelf_location,file_url,cover_url,description,publisher,publication_year,language,managed_media) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)', values).lastrowid

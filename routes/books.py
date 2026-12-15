@@ -1,6 +1,7 @@
 """Kitap kataloğu ve yöneticiye özel kitap formları."""
 from dataclasses import asdict
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from database import get_db
 from security import login_required, role_required
 from services import book_service
 from services.digital_service import validate_upload
@@ -27,6 +28,9 @@ def index():
 
 
 def book_form(book_id=None):
+    if book_id is not None and request.method == 'GET' and not get_db().in_transaction:
+        # Kitap ve geçmiş sürümü aynı SQLite anlık görüntüsünden okunur.
+        get_db().execute('BEGIN')
     book = book_service.get_book(book_id) if book_id is not None else None
     if book_id is not None and book is None:
         abort(404)
@@ -37,6 +41,8 @@ def book_form(book_id=None):
             file = request.files.get('media')
             media = validate_upload(file, data.get('book_type'), data.get('rights') == 'yes') if file and file.filename else None
             book_service.save_book(request.form, g.user.id, book_id, media)
+        except book_service.HistoryConflict as problem:
+            return str(problem), 409
         except ValueError as problem:
             error = str(problem)
         except LookupError:
@@ -44,7 +50,23 @@ def book_form(book_id=None):
         else:
             flash('Kitap güncellendi.' if book_id else 'Kitap eklendi.', 'success')
             return redirect(url_for('books.index'))
-    return render_template('book_form.html', data=data, book=book, categories=book_service.categories(), error=error), 422 if error else 200
+    history = book_service.command_manager(book_id, g.user.id) if book else None
+    return render_template('book_form.html', history=history, data=data, book=book, categories=book_service.categories(), error=error), 422 if error else 200
+
+
+@bp.post('/<int:book_id>/gecmis/<action>')
+@role_required('admin')
+def history_action(book_id, action):
+    if action not in ('undo', 'redo'):
+        abort(404)
+    try:
+        book_service.change_history(book_id, g.user.id, action, request.form.get('history_version'))
+    except book_service.HistoryConflict as problem:
+        return str(problem), 409
+    except LookupError:
+        abort(404)
+    flash('Değişiklik geri alındı.' if action == 'undo' else 'Değişiklik yinelendi.', 'success')
+    return redirect(url_for('books.edit', book_id=book_id))
 
 
 @bp.route('/ekle', methods=['GET','POST'])

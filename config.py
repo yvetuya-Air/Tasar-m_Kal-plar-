@@ -13,6 +13,7 @@ load_dotenv(BASE_DIR / '.env')
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or os.urandom(32)
     DATABASE = str(BASE_DIR / 'instance' / 'library.sqlite3')
+    CSV_CATALOG_PATH = BASE_DIR / 'data' / 'catalog.csv'
     GOOGLE_BOOKS_API_KEY = os.environ.get('GOOGLE_BOOKS_API_KEY', '')
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'

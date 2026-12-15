@@ -1,0 +1,33 @@
+classDiagram
+    class Command {
+        <<abstract>>
+        +execute()
+        +undo()
+        +redo()
+    }
+    class BookEditCommand {
+        +before
+        +after
+        +execute()
+        +undo()
+        +redo()
+    }
+    class BookCommandManager {
+        +undo_stack
+        +redo_stack
+        +version
+        +check(version)
+        +execute(before, after)
+        +undo()
+        +redo()
+    }
+    class BookEditService {
+        +book_id
+        +replace(expected, values)
+    }
+    Command <|-- BookEditCommand
+    BookCommandManager o-- BookEditCommand : LIFO
+    BookEditCommand --> BookEditService : receiver
+    book_service ..> BookCommandManager : çağırır
+    BookCommandManager --> book_history : yığınları saklar
+    BookEditService --> books : üç alanı günceller

@@ -8,6 +8,30 @@
 
 Eğitim paneli üç gerçek kitap oluşturucusunu çalıştırır. Adapter iki farklı sağlayıcı biçimindeki örnek JSON’u ortak modele dönüştürür. Strategy gecikme günü ve üye türü seçimine göre üç stratejiyi karşılaştırır. Observer rezervasyon, gerçek iade hizmeti ve otomatik bildirimi yalıtılmış bellek veritabanında çalıştırır. [Factory Method UML](diagrams/factory_method.mmd) · [Adapter UML](diagrams/adapter.mmd)
 
+## Proje Değişikliği 1 — Kalıp seçiminin gerekçesi
+
+### Adapter ile çevrimdışı katalog
+
+Bir yönetici internet bağlantısı olmadan yayınevinin listesinden kitap seçmek istiyor. Mevcut arama ekranı sayfalı sonuç, ayrıntı ekranı ise tek bir kitap bekliyor. CSV dosyasında bu işlemleri sağlayan bir API yok. İstemci olan `routes/google_books.py`, hedef arayüz `BookDataProvider` üzerinden çalışır. [CsvCatalogAdapter](../patterns/csv_catalog_adapter.py), uyarlanan kaynağı (`csv.DictReader` satırları) `BookImportData` ve `BookSearchPage` nesnelerine dönüştürür. Böylece aynı form, yetki denetimi ve kayıt doğrulaması üç sağlayıcı için de kullanılır.
+
+Başlıksız, eksik veya fazla hücreli satırlar atlanır. Geçersiz ISBN temizlenir ve formda uyarı gösterilir. Dosya okunamazsa ya da sütunlar hatalıysa arama yerel hata ile sonlanır. Sorgu dış servise gönderilmez. Kırpılmış satırın sıralı JSON gösteriminden hesaplanan SHA-256 özeti sıralama değişince sabit kalır. Aynı içerik tek sonuçtur. Satır değişirse eski seçim bulunamaz ve yeniden arama gerekir. Her istekte dosyayı taramak güncel sonuç verir, ancak büyük kataloglarda dizinli aramadan daha maliyetlidir.
+
+**Strategy** aynı işi yapan algoritmaları değiştirir. Örneğin gecikme ücreti üyeye göre hesaplanır. **Adapter** farklı kaynakların veri biçimlerini ortak sözleşmeye uyarlar. **Factory Method** ise hangi somut kitap nesnesinin üretileceğini alt sınıfa bırakır. CSV seçimi kitabın fiziksel, elektronik veya sesli olacağını belirlemez.
+
+[Sınıf diyagramı](diagrams/adapter.mmd) · [Arama akışı](diagrams/adapter_sequence.mmd)
+
+### Command ile güvenli düzeltme
+
+Bir yönetici rafı ve başlığı birlikte değiştirdikten sonra yalnızca bibliyografik düzeltmeyi geri almak isteyebilir. İstemci `save_book`, doğruladığı eski ve yeni başlık, yazar ve açıklamayı çağırıcıya verir. [BookCommandManager](../patterns/command.py) çağırıcı, `Command` soyut sözleşme, `BookEditCommand` somut komut ve [BookEditService](../services/book_service.py) alıcıdır. `execute` yeni değerleri yazar, `undo` eskilerini geri getirir, `redo` yeniden uygular. Raf, stok, ödünç, iade, rezervasyon ve bildirimler bu işlemin dışında kalır.
+
+İki LIFO yığını kitap başına son 30 komutu SQLite içinde saklar. Yeniden başlatma geçmişi korur. Yeni bir üst veri komutu yineleme yığınını boşaltır. Başka yönetici aynı kitabın üst verisini değiştirdiğinde önceki yöneticinin geçmişi geçersizleşir. Kitap silinince geçmişi de silinir. Bu tercih eski düzenlemelere erişimi sınırlar ve yöneticilerin birbirinin işlemlerini geri almasını engeller.
+
+`BEGIN IMMEDIATE` yazma işlemlerini sıraya koyar. Form sürümü ve koşullu güncelleme eski istekleri denetler. Çakışmada HTTP 409 döner. Kitap, geçmiş ve işlem günlüğü birlikte kaydedilir veya geri alınır. SQL üzerinden yapılan üst veri değişiklikleri de tetikleyiciyle yığınları temizler.
+
+**Command** tek bir isteği alıcısı ve parametreleriyle saklar. **Strategy** hesaplama yöntemini seçer ve geçmiş tutmaz. **Memento** geri yüklenecek durumu kapsüller. Burada iki değer kümesi komutun içinde tutulur ve işlemi uygulama sorumluluğu komuttadır. Ayrı bir Memento sınıfı kullanılmaz.
+
+[Sınıf diyagramı](diagrams/command.mmd) · [Geri alma akışı](diagrams/command_sequence.mmd)
+
 ## İnceleme yöntemi
 
 Bu belge yalnız mevcut kaynak kodu açıklar. UML sınıfları, kalıtım ve metot adları Python AST'sinden; kod örnekleri aynı dosyaların gerçek kaynak aralıklarından üretilir. Nesne ilişkileri mevcut çağrı/alan bağımlılıklarını gösterir. UML'de `<<abstract>>` soyut sözleşmeyi, açık üçgen kalıtımı, ok kullanım ilişkisini ifade eder. Kalıtılan alanlar alt sınıflarda tekrar listelenmez. Sınıfların iş akışı bağlantıları ayrıca açıklanmıştır.

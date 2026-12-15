@@ -1,6 +1,7 @@
 """Harici katalog keşfi ve yöneticiye özel içe aktarma."""
-from flask import Blueprint, current_app, g, render_template, request
+from flask import Blueprint, abort, current_app, g, render_template, request
 from patterns.adapter import GoogleBooksAdapter, GoogleBooksAPI, BookProviderError, search_fields
+from patterns.csv_catalog_adapter import CsvCatalogAdapter
 from patterns.open_library_adapter import OpenLibraryAdapter
 from security import login_required, role_required
 from services.book_service import categories
@@ -8,7 +9,7 @@ from services.catalog_cache import CatalogCache
 from services.open_library_api import OpenLibraryAPI
 
 bp = Blueprint('google_books', __name__)
-SOURCES = {'google': 'Google Books', 'open_library': 'Open Library'}
+SOURCES = {'google': 'Google Books', 'open_library': 'Open Library', 'csv': 'Yerel CSV'}
 MAX_PAGE = 100
 
 
@@ -18,12 +19,16 @@ def setup(state):
 
 
 def provider(source='google'):
+    if source == 'csv':
+        return CsvCatalogAdapter(current_app.config['CSV_CATALOG_PATH'])
     if source == 'open_library':
         return OpenLibraryAdapter(OpenLibraryAPI())
     return GoogleBooksAdapter(GoogleBooksAPI(current_app.config['GOOGLE_BOOKS_API_KEY']))
 
 
 def cached(source, key, fetch):
+    if source == 'csv':
+        return fetch()
     return current_app.extensions['catalog_cache'][source].load(key, fetch)
 
 
@@ -34,8 +39,9 @@ def search_provider(source, values, page):
 
 def search_context(values, source='google', **kwargs):
     discovery = request.endpoint in ('google_books.discover', 'google_books.detail')
+    sources = {k: v for k, v in SOURCES.items() if k != 'csv' or g.user.role == 'admin'}
     return render_template('google_books.html', values=values, source=source,
-                           sources=SOURCES, discovery=discovery, **kwargs)
+                           sources=sources, discovery=discovery, **kwargs)
 
 
 @bp.route('/kitaplar/google', methods=['GET', 'POST'])
@@ -55,6 +61,8 @@ def catalog_search():
     if request.method == 'GET':
         return search_context(values)
     source = request.form.get('source', 'google')
+    if source == 'csv' and g.user.role != 'admin':
+        abort(403)
     try:
         page = int(request.form.get('page', '1'))
         if source not in SOURCES or not 1 <= page <= MAX_PAGE:
@@ -72,6 +80,8 @@ def catalog_search():
     except BookProviderError as problem:
         error = str(problem)
         status = 502 if problem.kind == 'invalid_response' else 503
+        if source == 'csv':
+            return search_context(values, source, error=error), status
         alternative_source = 'google' if source == 'open_library' else 'open_library'
         try:
             result = search_provider(alternative_source, values, 1)
@@ -97,6 +107,8 @@ def preview():
 
 def catalog_book(edit=False):
     source = request.form.get('source', 'google')
+    if source == 'csv' and g.user.role != 'admin':
+        abort(403)
     if source not in SOURCES:
         return search_context({}, error='Geçersiz kitap kaynağı.'), 422
     source_id = request.form.get('source_id', '')

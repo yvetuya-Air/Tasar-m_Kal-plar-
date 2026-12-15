@@ -23,7 +23,7 @@ def db(app):
 
 def test_schema_and_integrity(db):
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    assert tables == {'users','members','categories','books','loans','reservations','notifications','activity_logs',
+    assert tables == {'book_history','users','members','categories','books','loans','reservations','notifications','activity_logs',
                       'book_media','reading_progress','reading_bookmarks','member_books','member_cards',
                       'circulation_settings','loan_policies','loan_renewals','reservation_holds',
                       'notification_events','notification_preferences','login_attempts','password_resets'}

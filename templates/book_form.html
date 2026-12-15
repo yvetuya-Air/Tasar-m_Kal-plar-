@@ -6,8 +6,21 @@
 {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
 {% if import_draft %}<div class="notice" role="status"><strong>{{ import_source }} bilgileri forma aktarıldı.</strong> Kaydetmeden önce bilgileri kontrol edin ve raf konumunu veya dosya adresini girin.{% for warning in import_draft.warnings %}<p>{{ warning }}</p>{% endfor %}</div>{% endif %}
 {% if import_draft and import_draft.thumbnail %}<div class="cover-frame"><img src="{{ import_draft.thumbnail }}" alt="Kitap kapağı" referrerpolicy="no-referrer"></div>{% endif %}
+{% if book %}
+<p>Yalnızca kitap adı, yazar ve açıklama için geçerlidir. Kaydedilmemiş değişiklikler kaybolur.</p>
+<div class="form-actions">
+{% for action, label, stack in [('undo', 'Geri al', history.undo_stack), ('redo', 'Yinele', history.redo_stack)] %}
+<form method="post" action="{{ url_for('books.history_action', book_id=book.id, action=action) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="history_version" value="{{ history.version }}">
+  <button class="button secondary-button" type="submit" {% if not stack %}disabled{% endif %}>{{ label }}</button>
+</form>
+{% endfor %}
+</div>
+{% endif %}
 <form method="post" enctype="multipart/form-data" action="{{ url_for('books.edit', book_id=book.id) if book else url_for('books.add') }}" class="book-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if book %}<input type="hidden" name="history_version" value="{{ data.get('history_version', history.version) }}">{% endif %}
   <div class="field full"><label for="book_type">Kitap türü</label><select id="book_type" name="book_type" required><option value="physical" {% if data.get('book_type') == 'physical' %}selected{% endif %}>Fiziksel Kitap</option><option value="ebook" {% if data.get('book_type') == 'ebook' %}selected{% endif %}>Elektronik Kitap</option><option value="audio" {% if data.get('book_type') == 'audio' %}selected{% endif %}>Sesli Kitap</option></select></div>
   <div class="field full"><label for="title">Kitap adı</label><input id="title" name="title" value="{{ data.get('title') or '' }}" maxlength="200" required></div>
   <div class="field"><label for="author">Yazar</label><input id="author" name="author" value="{{ data.get('author') or '' }}" maxlength="160" required></div>

@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor A as Yönetici
+    participant S as book_service
+    participant M as BookCommandManager
+    participant C as BookEditCommand
+    participant R as BookEditService
+    participant DB as SQLite
+    A->>S: Geri al (kitap, sürüm)
+    S->>DB: BEGIN IMMEDIATE
+    S->>M: Geçmişi yükle ve sürümü denetle
+    alt Sürüm eski veya geri alma yığını boş
+        S->>DB: ROLLBACK
+        S-->>A: HTTP 409
+    else Geçerli işlem
+        S->>M: undo()
+        M->>C: undo()
+        C->>R: replace(after, before)
+        R->>DB: Beklenen değerlerle koşullu UPDATE
+        alt Bir satır güncellendi
+            M->>DB: Komutu yineleme yığınına taşı ve sürümü kaydet
+            S->>DB: İşlem kaydı ve COMMIT
+            S-->>A: Düzenleme sayfasına yönlendir
+        else Değerler değişmiş
+            S->>DB: ROLLBACK
+            S-->>A: HTTP 409
+        end
+    end
