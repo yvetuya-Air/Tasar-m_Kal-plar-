@@ -58,3 +58,15 @@ python -m pytest -q
 ## Ekran görüntüsü
 
 ![Yönetici paneli](docs/screenshots/proje-gelisimi-1/dashboard-acik.png)
+
+## Proje Değişikliği 1 — Adapter ve Command
+
+Bu ödev kapsamında CSV katalog entegrasyonu (Adapter) ve kitap
+düzenleme geçmişi (Command: Undo/Redo) geliştirilmiştir.
+
+**Güncel proje kodu:**
+https://github.com/yvetuya-Air/Tasar-m_Kal-plar-/tree/proje-degisikligi-1
+
+**15 ve 16 Aralık 2026 commit geçmişi:**
+https://github.com/yvetuya-Air/Tasar-m_Kal-plar-/commits/proje-degisikligi-1
+
