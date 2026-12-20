@@ -5,8 +5,10 @@ from database import get_db
 from security import login_required, role_required
 from services import loan_service
 from services.validation import requested_page
+from patterns.circulation_facade import LibraryCirculationFacade
 
 bp = Blueprint('loans',__name__,url_prefix='/odunc')
+circulation = LibraryCirculationFacade()
 
 
 @bp.get('')

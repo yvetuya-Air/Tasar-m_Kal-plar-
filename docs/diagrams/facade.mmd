@@ -1,0 +1,31 @@
+﻿classDiagram
+    class LoansRoutes {
+        +borrow()
+        +return_book()
+        +renew()
+    }
+
+    class LibraryCirculationFacade {
+        +prepare_borrow()
+        +borrow()
+        +return_book()
+        +renew()
+        +get_loan()
+        +get_reservation_choices()
+    }
+
+    class LoanService {
+        +borrow_book()
+        +return_loan()
+        +renew_loan()
+        +loan_details()
+        +borrowing_choices()
+    }
+
+    class ReservationService {
+        +choices()
+    }
+
+    LoansRoutes --> LibraryCirculationFacade : utilise
+    LibraryCirculationFacade --> LoanService : delegue
+    LibraryCirculationFacade --> ReservationService : consulte
