@@ -32,7 +32,14 @@
     </div><div class="form-actions"><button class="button" type="submit">Uygula</button><a href="{{ url_for('books.index') }}">Filtreleri temizle</a></div>
     </details>
   </form>
-  <p class="note">{{ count }} kitap kaydı{% if query %} · “{{ query }}” için sonuçlar{% endif %}</p>
+    {% if g.user.role == 'admin' %}
+  <div style="margin: 12px 0;">
+    <a class="button" href="{{ url_for('books.export_catalog', **pagination) }}">
+      CSV Dışa Aktar
+    </a>
+  </div>
+  {% endif %}
+<p class="note">{{ count }} kitap kaydı{% if query %} · “{{ query }}” için sonuçlar{% endif %}</p>
   {% if books and filters.view == 'grid' %}<div class="import-grid">
   {% for book,available in books %}<article class="import-card"><div class="cover-frame">{% if book.cover_url %}<img src="{{ book.cover_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}Kapak yok{% endif %}</div>
   <div class="import-info"><h2>{{ book.title }}</h2><p>{{ book.author }} · {{ book.type_label }}</p><p>{{ book.isbn or 'ISBN belirtilmemiş' }} · {{ available }}/{{ book.total_copies }}</p>

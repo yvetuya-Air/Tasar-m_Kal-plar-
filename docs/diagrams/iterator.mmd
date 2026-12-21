@@ -1,0 +1,29 @@
+﻿classDiagram
+    class BookCatalog {
+        -_query
+        -_filters
+        +__iter__()
+    }
+
+    class BookCatalogIterator {
+        -_query
+        -_filters
+        -_next_page
+        -_buffer
+        -_finished
+        +__iter__()
+        +__next__()
+    }
+
+    class BookService {
+        +search_books()
+    }
+
+    class ExportCatalog {
+        <<Client>>
+        +export_catalog()
+    }
+
+    ExportCatalog ..> BookCatalog : kullanir
+    BookCatalog ..> BookCatalogIterator : olusturur
+    BookCatalogIterator ..> BookService : sayfalari getirir

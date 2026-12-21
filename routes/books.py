@@ -99,3 +99,76 @@ def delete(book_id):
             flash('Kitap silindi.', 'success')
             return redirect(url_for('books.index'))
     return render_template('book_delete.html', book=book, error=error), 409 if error else 200
+
+
+@bp.get('/export')
+@role_required('admin')
+def export_catalog():
+    """Iterator ile filtrelenmis kitap katalogunu CSV olarak aktarir."""
+    import csv
+    import io
+
+    from flask import Response
+    from patterns.book_catalog_iterator import BookCatalog
+
+    query = request.args.get('q', '').strip()
+
+    filters = {
+        key: request.args.get(key, '').strip()
+        for key in (
+            'title', 'author', 'isbn', 'language',
+            'category_id', 'publication_year',
+            'book_type', 'stock', 'sort'
+        )
+    }
+
+    if len(query) > 200 or any(
+        len(value) > 200 for value in filters.values()
+    ):
+        abort(400)
+
+    def safe_cell(value):
+        text = str(value) if value is not None else ""
+        if text.lstrip().startswith(('=', '+', '-', '@')):
+            return "'" + text
+        if text.startswith(('\t', '\r', '\n')):
+            return "'" + text
+        return text
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow([
+        "Kitap ID",
+        "Kitap Adi",
+        "Yazar",
+        "ISBN",
+        "Kitap Turu",
+        "Toplam Adet",
+        "Mevcut Adet"
+    ])
+
+    catalog = BookCatalog(query, filters)
+
+    for index, (book, available) in enumerate(catalog, start=1):
+        if index > 10000:
+            abort(413)
+
+        writer.writerow([
+            book.id,
+            safe_cell(book.title),
+            safe_cell(book.author),
+            safe_cell(book.isbn),
+            safe_cell(book.type_label),
+            book.total_copies,
+            available
+        ])
+
+    return Response(
+        output.getvalue().encode('utf-8-sig'),
+        content_type='text/csv; charset=utf-8',
+        headers={
+            'Content-Disposition':
+                'attachment; filename=kitap-katalogu.csv'
+        }
+    )
