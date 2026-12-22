@@ -172,3 +172,24 @@ def export_catalog():
                 'attachment; filename=kitap-katalogu.csv'
         }
     )
+
+
+@bp.get('/<int:book_id>/dolasim')
+@role_required('admin')
+def circulation_summary(book_id):
+    """Kitabin dolasim ozetini Facade ile getirir."""
+    from patterns.circulation_facade import LibraryCirculationFacade
+
+    circulation = LibraryCirculationFacade()
+
+    try:
+        summary = circulation.circulation_summary(book_id)
+    except LookupError:
+        abort(404)
+    except ValueError:
+        abort(400)
+
+    return render_template(
+        'book_circulation.html',
+        summary=summary
+    )

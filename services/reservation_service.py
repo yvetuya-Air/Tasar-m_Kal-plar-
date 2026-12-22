@@ -82,3 +82,8 @@ def list_reservations(member_id=None, only_member=False, status='active', page=1
     queues = {row['book_id']:[item['id'] for item in eligible_queue(db,row['book_id'])] for row in rows}
     items = [{'row':row,'position':queues[row['book_id']].index(row['id'])+1 if row['id'] in queues[row['book_id']] else None} for row in rows]
     return items,count,page,pages
+
+
+def count_waiting_reservations(book_id):
+    """Kitabin uygun bekleyen rezervasyonlarini sayar."""
+    return len(eligible_queue(get_db(), book_id))

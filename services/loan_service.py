@@ -185,3 +185,12 @@ def borrowing_choices():
     books = db.execute('SELECT id,title,available_copies FROM book_inventory WHERE available_copies>0 ORDER BY title').fetchall()
     members = db.execute('SELECT m.id,m.full_name,m.member_type FROM members m LEFT JOIN users u ON u.id=m.user_id WHERE m.is_active=1 AND (u.id IS NULL OR u.is_active=1) ORDER BY m.full_name').fetchall()
     return books,members
+
+
+def count_active_loans(book_id):
+    """Kitabin aktif odunc kayitlarini sayar."""
+    return get_db().execute(
+        "SELECT COUNT(*) FROM loans "
+        "WHERE book_id=? AND returned_on IS NULL",
+        (book_id,)
+    ).fetchone()[0]

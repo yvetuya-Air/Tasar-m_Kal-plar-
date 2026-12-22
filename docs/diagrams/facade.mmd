@@ -1,8 +1,11 @@
 ﻿classDiagram
     class LoansRoutes {
-        +borrow()
-        +return_book()
-        +renew()
+        <<module>>
+    }
+
+    class BooksRoutes {
+        <<module>>
+        +circulation_summary()
     }
 
     class LibraryCirculationFacade {
@@ -12,20 +15,32 @@
         +renew()
         +get_loan()
         +get_reservation_choices()
+        +circulation_summary()
+    }
+
+    class BookService {
+        <<module>>
+        +get_book_inventory()
     }
 
     class LoanService {
+        <<module>>
         +borrow_book()
         +return_loan()
         +renew_loan()
         +loan_details()
         +borrowing_choices()
+        +count_active_loans()
     }
 
     class ReservationService {
+        <<module>>
         +choices()
+        +count_waiting_reservations()
     }
 
-    LoansRoutes --> LibraryCirculationFacade : utilise
-    LibraryCirculationFacade --> LoanService : delegue
-    LibraryCirculationFacade --> ReservationService : consulte
+    LoansRoutes ..> LibraryCirculationFacade : kullanir
+    BooksRoutes ..> LibraryCirculationFacade : kullanir
+    LibraryCirculationFacade ..> BookService : stok bilgisi
+    LibraryCirculationFacade ..> LoanService : odunc islemleri
+    LibraryCirculationFacade ..> ReservationService : rezervasyon bilgisi

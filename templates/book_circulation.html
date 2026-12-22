@@ -1,0 +1,64 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Dolaşım Özeti · Kütüphane{% endblock %}
+
+{% block content %}
+
+<section>
+    <h1>Kitap Dolaşım Özeti</h1>
+    <p class="note">{{ summary.title }}</p>
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Gösterge</th>
+                    <th scope="col">Değer</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Kitap ID</td>
+                    <td>{{ summary.book_id }}</td>
+                </tr>
+                <tr>
+                    <td>Toplam Kitap Adedi</td>
+                    <td>{{ summary.total_copies }}</td>
+                </tr>
+                <tr>
+                    <td>Mevcut Kitap Adedi</td>
+                    <td>{{ summary.available_copies }}</td>
+                </tr>
+                <tr>
+                    <td>Aktif Ödünç Sayısı</td>
+                    <td>{{ summary.active_loans }}</td>
+                </tr>
+                <tr>
+                    <td>Bekleyen Uygun Rezervasyonlar</td>
+                    <td>{{ summary.waiting_reservations }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    {% if summary.total_copies > 0 %}
+        {% set usage = (summary.active_loans / summary.total_copies * 100) | round(1) %}
+
+        <h2>Kitap Kullanım Oranı</h2>
+        <progress value="{{ usage }}" max="100"
+                  aria-label="Kitap kullanım oranı"
+                  style="width: 100%; height: 20px;">
+            {{ usage }}%
+        </progress>
+        <p class="note">%{{ usage }}</p>
+    {% endif %}
+
+    <div class="form-actions">
+        <a class="button secondary-button"
+           href="{{ url_for('books.index') }}">
+            Kitap Listesine Dön
+        </a>
+    </div>
+</section>
+
+{% endblock %}

@@ -31,26 +31,26 @@ def borrow():
     error = None
     if request.method=='POST':
         try:
-            loan_service.borrow_book(request.form.get('book_id',''),request.form.get('member_id',''),request.form.get('due_on',''),g.user.id)
+            circulation.borrow(request.form.get('book_id',''),request.form.get('member_id',''),request.form.get('due_on',''),g.user.id)
         except loan_service.LoanValidationError as problem:
             error = str(problem)
         else:
             flash('Kitap ödünç verildi.','success')
             return redirect(url_for('loans.index'))
-    books,members = loan_service.borrowing_choices()
+    books,members = circulation.prepare_borrow()
     return render_template('loan_form.html',books=books,members=members,data=data,error=error,today=loan_service.today().isoformat()),422 if error else 200
 
 
 @bp.route('/<int:loan_id>/iade',methods=['GET','POST'])
 @role_required('admin')
 def return_book(loan_id):
-    row = loan_service.loan_details(loan_id)
+    row = circulation.get_loan(loan_id)
     if row is None:
         abort(404)
     error = None
     if request.method=='POST':
         try:
-            loan_service.return_loan(loan_id,g.user.id)
+            circulation.return_book(loan_id,g.user.id)
         except LookupError:
             abort(404)
         except loan_service.LoanValidationError as problem:
@@ -66,7 +66,7 @@ def return_book(loan_id):
 @login_required
 def renew(loan_id):
     try:
-        loan_service.renew_loan(loan_id, g.user)
+        circulation.renew(loan_id, g.user)
     except LookupError:
         abort(404)
     except loan_service.LoanValidationError as error:

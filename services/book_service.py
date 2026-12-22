@@ -227,3 +227,12 @@ def search_books(query='', page=1, filters=None):
     page = min(max(page,1), pages)
     rows = db.execute(f'SELECT * FROM book_inventory WHERE {where} ORDER BY {order_by} LIMIT 20 OFFSET ?', (*params,(page-1)*20)).fetchall()
     return [(Book.from_row(row), row['available_copies']) for row in rows], count, page, pages
+
+
+def get_book_inventory(book_id):
+    """Kitabin stok bilgilerini getirir."""
+    return get_db().execute(
+        "SELECT id, title, total_copies, available_copies "
+        "FROM book_inventory WHERE id=?",
+        (book_id,)
+    ).fetchone()
