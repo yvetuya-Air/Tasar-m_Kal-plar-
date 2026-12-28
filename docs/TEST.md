@@ -99,3 +99,38 @@ $env:UI_TEST_STAGE = '443'
 $env:UI_TEST_OUTPUT = '.test-tmp/yeni-arayuz-sonucu'
 node scripts/check_ui.cjs
 ```
+
+## Proje Değişikliği 2 - Test Sonuçları
+
+Facade ve Iterator tasarım kalıpları için birim, entegrasyon ve erişim yetkisi testleri gerçekleştirilmiştir.
+
+| Test kapsamı | Sonuç |
+|---|---|
+| Facade servis entegrasyonu | Başarılı |
+| Kitap dolaşım özeti | Başarılı |
+| Iterator protokolü | Başarılı |
+| Bağımsız iterator nesneleri | Başarılı |
+| Sayfalı ve gecikmeli veri yükleme | Başarılı |
+| SQLite ile gerçek katalog testleri | Başarılı |
+| Filtrelenmiş CSV dışa aktarımı | Başarılı |
+| Erişim yetkisi kontrolleri | Başarılı |
+| CSV formül enjeksiyonu koruması | Başarılı |
+
+### Son test çalıştırması
+
+- Tarih: 27.12.2026
+- Toplam test: 449
+- Başarılı test: 449
+- Başarısız test: 0
+- Süre: 474,64 saniye
+- Başarı oranı: %100
+
+Test komutu:
+
+```powershell
+python -m pytest -q -p no:cacheprovider
+```
+
+Iterator, katalog verilerini sayfa sayfa yükler. Katalogda eş zamanlı değişiklik yapılması durumunda sayfalama tutarlılığı garanti edilmez.
+
+Facade, servisler arasındaki koordinasyonu sağlar ve doğrudan SQL sorgusu çalıştırmaz.
