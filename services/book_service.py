@@ -79,6 +79,7 @@ def metadata(book):
     return book.title, book.author, book.description
 
 
+# GoF Command Receiver: kitap üst verisinin koşullu güncellenmesini yürütür.
 class BookEditService:
     def __init__(self, db, book_id):
         self.db = db
@@ -120,6 +121,7 @@ def change_history(book_id, user_id, action, version):
                    (user_id, 'book_' + action, f'Kitap #{book_id}'))
 
 
+# GoF Command Client: kitap düzenleme isteği için yöneticiye komut verilerini sağlar.
 def save_book(form, user_id, book_id=None, media=None):
     db = get_db()
     try:

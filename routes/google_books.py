@@ -18,6 +18,7 @@ def setup(state):
     state.app.extensions['catalog_cache'] = {source: CatalogCache() for source in SOURCES}
 
 
+# GoF Adapter Client: üç sağlayıcıyı ortak hedef sözleşmesi üzerinden seçer.
 def provider(source='google'):
     if source == 'csv':
         return CsvCatalogAdapter(current_app.config['CSV_CATALOG_PATH'])

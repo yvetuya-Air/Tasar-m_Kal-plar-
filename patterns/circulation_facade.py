@@ -6,6 +6,7 @@ from services import reservation_service
 from services.validation import record_id
 
 
+# GoF Facade: book_service, loan_service ve reservation_service alt sistemlerini koordine eder.
 class LibraryCirculationFacade:
     """Kutuphane alt sistemlerine basit bir arayuz saglar."""
 

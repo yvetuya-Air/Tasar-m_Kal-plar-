@@ -31,15 +31,12 @@ classDiagram
         +get_book(source_id)
     }
     class CsvCatalogAdapter {
-        +csv_path
+        +__init__(csv_path)
+        +adapt(source_id, row)
         +search_page(title, author, isbn, page)
         +search_books(title, author, isbn)
         +get_book(source_id)
-        +adapt(source_id, row)
     }
-    BookDataProvider <|-- CsvCatalogAdapter
-    CsvCatalogAdapter --> DictReader : yerel CSV
-    CsvCatalogAdapter ..> BookImportData : dönüştürür
     class BookImportData {
         +source_id
         +title
@@ -60,8 +57,11 @@ classDiagram
     }
     BookDataProvider <|-- GoogleBooksAdapter
     BookDataProvider <|-- OpenLibraryAdapter
+    BookDataProvider <|-- CsvCatalogAdapter
     GoogleBooksAdapter --> GoogleBooksAPI : api
     OpenLibraryAdapter --> OpenLibraryAPI : api
+    CsvCatalogAdapter --> DictReader : yerel CSV
+    CsvCatalogAdapter ..> BookImportData : dönüştürür
     GoogleBooksAdapter ..> BookImportData : dönüştürür
     OpenLibraryAdapter ..> BookImportData : dönüştürür
     BookSearchPage o-- BookImportData : sonuçlar

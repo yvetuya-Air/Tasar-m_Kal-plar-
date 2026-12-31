@@ -104,6 +104,7 @@ def delete(book_id):
 @bp.get('/export')
 @role_required('admin')
 def export_catalog():
+    # GoF Iterator Client: katalog üzerinde sayfalama ayrıntısını bilmeden gezinir.
     """Iterator ile filtrelenmis kitap katalogunu CSV olarak aktarir."""
     import csv
     import io
@@ -178,6 +179,7 @@ def export_catalog():
 @role_required('admin')
 def circulation_summary(book_id):
     """Kitabin dolasim ozetini Facade ile getirir."""
+    # GoF Facade Client: dolaşım özetini tek arayüzden alır.
     from patterns.circulation_facade import LibraryCirculationFacade
 
     circulation = LibraryCirculationFacade()

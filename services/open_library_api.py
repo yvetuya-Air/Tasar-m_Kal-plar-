@@ -9,6 +9,7 @@ from services.google_books_api import BookProviderError, retry_delay
 WORK_ID = re.compile(r'OL[0-9]{1,12}W')
 
 
+# GoF Adapter — Adaptee: sağlayıcıya özgü katalog istemcisi.
 class OpenLibraryAPI:
     BASE_URL = 'https://openlibrary.org'
     SEARCH_FIELDS = (

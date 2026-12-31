@@ -8,6 +8,7 @@ from services.validation import requested_page
 from patterns.circulation_facade import LibraryCirculationFacade
 
 bp = Blueprint('loans',__name__,url_prefix='/odunc')
+# GoF Facade Client: HTTP rotaları dolaşım işlemlerini facade üzerinden çağırır.
 circulation = LibraryCirculationFacade()
 
 

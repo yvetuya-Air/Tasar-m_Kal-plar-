@@ -3,6 +3,7 @@
 from services import book_service
 
 
+# GoF ConcreteIterator: Python Iterator protokolü (__iter__, __next__) ile sayfalı gezinme.
 class BookCatalogIterator:
     """Sayfalanmis kitap katalogunda gezinmeyi saglar."""
 
@@ -41,6 +42,7 @@ class BookCatalogIterator:
             self._next_page = page + 1
 
 
+# GoF ConcreteAggregate: her dolaşım için bağımsız ConcreteIterator oluşturur.
 class BookCatalog:
     """Bagimsiz iterator nesneleri olusturan koleksiyon."""
 

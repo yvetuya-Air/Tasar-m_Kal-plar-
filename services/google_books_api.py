@@ -17,6 +17,7 @@ def retry_delay(response):
     return 60
 
 
+# GoF Adapter — Adaptee: sağlayıcıya özgü katalog istemcisi.
 class GoogleBooksAPI:
     BASE_URL = 'https://www.googleapis.com/books/v1/volumes'
 

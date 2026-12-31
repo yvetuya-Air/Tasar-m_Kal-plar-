@@ -1,10 +1,10 @@
 # Tasarım Kalıplarının Akademik İncelemesi
 
-[Kalıp Haritası — özet tablo ve sıralama diyagramları](KALIP_HARITASI.md)
+[Kalıp Haritası — GoF rolleri ve UML diyagramları](KALIP_HARITASI.md)
 
 **Ders:** EBLG443 — Tasarım Kalıpları
 
-**Proje:** Kütüphane Yönetim Sistemi · Proje Gelişimi 1
+**Proje:** Kütüphane Yönetim Sistemi · Proje Değişikliği 1 ve 2
 
 Eğitim paneli üç gerçek kitap oluşturucusunu çalıştırır. Adapter iki farklı sağlayıcı biçimindeki örnek JSON’u ortak modele dönüştürür. Strategy gecikme günü ve üye türü seçimine göre üç stratejiyi karşılaştırır. Observer rezervasyon, gerçek iade hizmeti ve otomatik bildirimi yalıtılmış bellek veritabanında çalıştırır. [Factory Method UML](diagrams/factory_method.mmd) · [Adapter UML](diagrams/adapter.mmd)
 
@@ -31,6 +31,14 @@ Bir yönetici rafı ve başlığı birlikte değiştirdikten sonra yalnızca bib
 **Command** tek bir isteği alıcısı ve parametreleriyle saklar. **Strategy** hesaplama yöntemini seçer ve geçmiş tutmaz. **Memento** geri yüklenecek durumu kapsüller. Burada iki değer kümesi komutun içinde tutulur ve işlemi uygulama sorumluluğu komuttadır. Ayrı bir Memento sınıfı kullanılmaz.
 
 [Sınıf diyagramı](diagrams/command.mmd) · [Geri alma akışı](diagrams/command_sequence.mmd)
+
+## Proje Değişikliği 2 — Kalıp seçiminin gerekçesi
+
+**Facade:** `LibraryCirculationFacade`, kitap stok bilgisi, aktif ödünç kayıtları ve bekleyen uygun rezervasyonları tek bir dolaşım özetinde birleştirir. Rotalar tek arayüz üzerinden ödünç, iade ve süre uzatma işlemlerini yürütür. Adapter uyumsuz arayüzleri dönüştürür; Facade birden fazla hizmetin kullanımını sadeleştirir. [Kod](../patterns/circulation_facade.py) · [UML](diagrams/facade.mmd).
+
+**Iterator:** `BookCatalog` her dolaşım için yeni bir `BookCatalogIterator` döndürür. Iterator sonraki sayfayı gerektiğinde yükler ve kayıtları Python iterator protokolüyle sunar. `export_catalog` bu protokol sayesinde sayfalama ayrıntılarını bilmeden filtrelenmiş CSV üretebilir. Visitor, dolaşım yerine öğelere uygulanacak işlemi ayırır. Eşzamanlı katalog değişikliklerinde sabit bir anlık görüntü garanti edilmez. [Kod](../patterns/book_catalog_iterator.py) · [UML](diagrams/iterator.mmd).
+
+[Bir sayfalık rapor](Proje_Degisikligi_2_Raporu.pdf) · [Rol haritası, alternatifler ve bedeller](KALIP_HARITASI.md) · [Testler](TEST.md).
 
 ## İnceleme yöntemi
 
@@ -240,6 +248,13 @@ classDiagram
         +adapt(work_id, doc, requested_isbn)
         +get_book(source_id)
     }
+    class CsvCatalogAdapter {
+        +__init__(csv_path)
+        +adapt(source_id, row)
+        +search_page(title, author, isbn, page)
+        +search_books(title, author, isbn)
+        +get_book(source_id)
+    }
     class BookImportData {
         +source_id
         +title
@@ -260,8 +275,11 @@ classDiagram
     }
     BookDataProvider <|-- GoogleBooksAdapter
     BookDataProvider <|-- OpenLibraryAdapter
+    BookDataProvider <|-- CsvCatalogAdapter
     GoogleBooksAdapter --> GoogleBooksAPI : api
     OpenLibraryAdapter --> OpenLibraryAPI : api
+    CsvCatalogAdapter --> DictReader : yerel CSV
+    CsvCatalogAdapter ..> BookImportData : dönüştürür
     GoogleBooksAdapter ..> BookImportData : dönüştürür
     OpenLibraryAdapter ..> BookImportData : dönüştürür
     BookSearchPage o-- BookImportData : sonuçlar

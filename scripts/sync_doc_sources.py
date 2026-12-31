@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 FILES = ['models/book.py', 'patterns/factory_method.py', 'patterns/adapter.py',
-         'patterns/open_library_adapter.py', 'patterns/strategy.py', 'patterns/observer.py',
+         'patterns/open_library_adapter.py', 'patterns/csv_catalog_adapter.py', 'patterns/strategy.py', 'patterns/observer.py',
          'services/google_books_api.py', 'services/open_library_api.py',
          'services/notification_service.py']
 
@@ -71,11 +71,13 @@ def er_diagram():
             foreign = {row[3]: row[2] for row in db.execute(f'PRAGMA foreign_key_list({table})')}
             lines.append(f'    {table} {{')
             for _, name, kind, required, _, primary in columns:
-                key = ' PK' if primary else ' FK' if name in foreign else ''
+                keys = [label for label, active in [('PK', primary), ('FK', name in foreign)] if active]
+                key = ' ' + ', '.join(keys) if keys else ''
                 lines.append(f'        {kind.lower()} {name}{key}')
                 if name in foreign:
-                    parent_end = '||' if required else '|o'
-                    child_end = 'o|' if table == 'members' and name == 'user_id' else 'o{'
+                    single_pk = primary and sum(bool(col[5]) for col in columns) == 1
+                    parent_end = '||' if required or single_pk else '|o'
+                    child_end = 'o|' if single_pk or (table == 'members' and name == 'user_id') else 'o{'
                     relationships.append(f'    {foreign[name]} {parent_end}--{child_end} {table} : {name}')
             lines.append('    }')
         lines.extend(relationships)
@@ -105,8 +107,10 @@ def main():
                      'EBookCreator ..> EBook : oluşturur', 'AudioBookCreator ..> AudioBook : oluşturur'],
                     ['BookCreator', 'PhysicalBookCreator', 'EBookCreator', 'AudioBookCreator']),
         'adapter': (['BookDataProvider', 'GoogleBooksAPI', 'OpenLibraryAPI', 'GoogleBooksAdapter',
-                     'OpenLibraryAdapter', 'BookImportData', 'BookSearchPage'],
+                     'OpenLibraryAdapter', 'CsvCatalogAdapter', 'BookImportData', 'BookSearchPage'],
                     ['GoogleBooksAdapter --> GoogleBooksAPI : api', 'OpenLibraryAdapter --> OpenLibraryAPI : api',
+                     'CsvCatalogAdapter --> DictReader : yerel CSV',
+                     'CsvCatalogAdapter ..> BookImportData : dönüştürür',
                      'GoogleBooksAdapter ..> BookImportData : dönüştürür',
                      'OpenLibraryAdapter ..> BookImportData : dönüştürür', 'BookSearchPage o-- BookImportData : sonuçlar'],
                     ['BookDataProvider', 'BookImportData']),

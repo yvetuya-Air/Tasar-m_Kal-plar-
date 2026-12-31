@@ -13,6 +13,7 @@ from patterns.adapter import (
 )
 
 
+# GoF Adapter: csv.DictReader (Adaptee) kayıtlarını BookDataProvider (Target) biçimine uyarlar.
 class CsvCatalogAdapter(BookDataProvider):
     def __init__(self, csv_path):
         self.csv_path = Path(csv_path)

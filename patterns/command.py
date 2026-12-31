@@ -6,10 +6,12 @@ from typing import Protocol
 from uuid import uuid4
 
 
+# GoF Receiver sözleşmesi: komutun kullandığı üst veri güncelleme işlemi.
 class MetadataReceiver(Protocol):
     def replace(self, expected: tuple, values: tuple) -> None: ...
 
 
+# GoF Command: yürütme, geri alma ve yineleme için ortak sözleşme.
 class Command(ABC):
     @abstractmethod
     def execute(self): ...
@@ -21,6 +23,7 @@ class Command(ABC):
     def redo(self): ...
 
 
+# GoF ConcreteCommand: alıcıyı ve önceki/sonraki değerleri saklar.
 @dataclass(frozen=True)
 class BookEditCommand(Command):
     receiver: MetadataReceiver
@@ -41,6 +44,7 @@ class HistoryConflict(ValueError):
     pass
 
 
+# GoF Invoker: komutları çalıştırır ve iki geçmiş yığınını yönetir.
 class BookCommandManager:
     """Çağıran servis BEGIN IMMEDIATE ile okuma ve yazmayı birlikte kilitler."""
 

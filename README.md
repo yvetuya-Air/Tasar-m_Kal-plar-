@@ -1,14 +1,16 @@
 # Kütüphane Yönetim Sistemi
 
-**EBLG443 — Tasarım Kalıpları · Proje Değişikliği 1 · Adapter ve Command**
+**EBLG443 — Tasarım Kalıpları · Proje Değişikliği 1 ve 2 · Yedi GoF tasarım kalıbı**
 
 ## Proje hakkında ve amacı
 
-Kütüphane Yönetim Sistemi, kitap ve üye kayıtlarını, ödünç işlemlerini ve rezervasyonları tek bir arayüzden yönetir. Dersin amacı Factory Method, Adapter, Strategy, Observer ve Command kalıplarını çalışan iş akışlarında göstermektir.
+Kütüphane Yönetim Sistemi, kitap ve üye kayıtlarını, ödünç işlemlerini ve rezervasyonları tek bir arayüzden yönetir. Dersin amacı Factory Method, Adapter, Strategy, Observer, Command, Facade ve Iterator kalıplarını çalışan iş akışlarında göstermektir.
 
 - [Kurulum kılavuzu](docs/KURULUM.md)
 - [Test raporu ve tekrar çalıştırma komutları](docs/TEST.md)
 - [Tasarım kalıpları, UML ve kaynak kod](docs/TASARIM_KALIPLARI.md)
+- [Yedi kalıbın rol, problem, alternatif ve bedel haritası](docs/KALIP_HARITASI.md)
+- [Proje Değişikliği 2 — teslim raporu (PDF)](docs/Proje_Degisikligi_2_Raporu.pdf)
 - [Sunum senaryosu](docs/DEMO.md)
 - [Son kontrol raporu](docs/TESLIM_KONTROL.md)
 
@@ -21,6 +23,7 @@ Python 3.11+, Flask, Jinja2, SQLite, HTML/CSS/JavaScript ve pytest kullanılır.
 - Ödünç verme, iade, rezervasyon, üye türüne göre gecikme cezası ve uygulama içi bildirim.
 - Kitap Keşfet üzerinden Google Books veya Open Library araması ve yönetici tarafından içe aktarma.
 - Yönetici için yerel CSV kataloğu ve kitap düzenleme geçmişi.
+- Kitap dolaşım özeti ve filtrelenmiş katalog CSV dışa aktarımı.
 
 ## Proje Değişikliği 1 uygulaması
 
@@ -29,7 +32,7 @@ Mevcut kurulumda sunucuyu başlatmadan önce `python -m flask --app app:create_a
 1. Yönetici olarak **Kitaplar → Kitap Keşfet → Yerel CSV** yolunu izleyin. “Pusula” arayın, ayrıntılardan içe aktarın, raf konumunu girip kaydedin.
 2. Kitabı düzenleyin, adını değiştirip kaydedin ve düzenleme ekranını yeniden açın. **Geri al** ve **Yinele** düğmelerini deneyin. Yalnızca ad, yazar ve açıklama geri alınır.
 
-[Örnek katalog](data/catalog.csv) UTF-8 veya BOM'lu UTF-8 ve virgül ayırıcı kullanır. Zorunlu sütunlar `title`, `author`, `isbn` alanlarıdır. İsteğe bağlı alanlar `description`, `publisher`, `publication_date`, `publication_year`, `language`, `thumbnail` veya `cover_url` olabilir. Sunucu yolu `CSV_CATALOG_PATH` ile belirlenir. [Seçim gerekçesi ve UML](docs/TASARIM_KALIPLARI.md).
+[Örnek katalog](data/catalog.csv) UTF-8 veya BOM'lu UTF-8 ve virgül ayırıcı kullanır. Zorunlu sütunlar `title`, `author`, `isbn` alanlarıdır. İsteğe bağlı alanlar `description`, `publisher`, `publication_date`, `publication_year`, `language`, `thumbnail` veya `cover_url` olabilir. Dosya yolu [config.py](config.py) içindeki `CSV_CATALOG_PATH` ayarıyla belirlenir. [Seçim gerekçesi ve UML](docs/TASARIM_KALIPLARI.md).
 
 ## Proje Değişikliği 2 uygulaması
 
@@ -65,7 +68,7 @@ Kaynak: [book_catalog_iterator.py](patterns/book_catalog_iterator.py)
 
 UML: [Iterator diyagramı](docs/diagrams/iterator.mmd)
 
-### Doğrulama
+### Önceki test kaydı
 
 27.12.2026 tarihinde gerçekleştirilen test çalıştırmasında 449 test başarılı olmuş, başarısız test bulunmamıştır.
 
@@ -85,8 +88,6 @@ Ayrıntılar: [Test raporu](docs/TEST.md)
 
 ## Sistem mimarisi ve klasör yapısı
 
-| Facade | Ödünç, iade, süre uzatma ve kitap dolaşım işlemlerine tek bir arayüz üzerinden erişim sağlar. | [circulation_facade.py](patterns/circulation_facade.py) |
-| Iterator | Kitap kataloğunu sayfa sayfa dolaşır ve filtrelenmiş CSV dışa aktarımını destekler. | [book_catalog_iterator.py](patterns/book_catalog_iterator.py) |
 Tarayıcıdan gelen isteği Flask Blueprint karşılar. İş kuralları hizmet katmanında yürütülür. Hizmetler kalıpları kullanır ve SQLite kayıtlarını günceller. Jinja2 sonucu Türkçe arayüze dönüştürür. [Mimari ve veri modeli](docs/MIMARI.md).
 
 | Konum                            | Sorumluluk                                           |
@@ -100,11 +101,20 @@ Tarayıcıdan gelen isteği Flask Blueprint karşılar. İş kuralları hizmet k
 
 ## Kurulum ve çalıştırma
 
-ZIP’i açın veya yayınlanan GitHub deposunu klonlayın. Python sanal ortamını kurup ----------------------------------------------------------------------------------------------------------------------------- |
-| Factory Method | Kitap türüne göre uygun ürün ve doğrulama akışını seçer. | [factory_method.py](patterns/factory_method.py) |
-| Adapter | Dış katalog yanıtlarını BookImportData modeline bağımlılıkları yükleyin, .env.example dosyasını .env olarak kopyalayın ve yerel SECRET_KEY oluşturun. Komutlar ve örnek hesaplar [kurulum kılavuzunda](docs/KURULUM.md).
+Yeni kurulum için Python 3.11 veya üzerini kullanın. PowerShell’de aşağıdaki komutları çalıştırın. ZIP kullanıyorsanız proje kökünde `py -m venv .venv` satırından başlayın. Mevcut kurulum için [güncelleme adımlarını](docs/KURULUM.md#mevcut-kurulumu-güncelleme) izleyin.
 
-Windows PowerShell’de proje kökünde, hazırladığınız sanal ortamla çalıştırın.
+```powershell
+git clone --branch proje-degisikligi-2 https://github.com/yvetuya-Air/Tasar-m_Kal-plar-.git proje_tasarim
+Set-Location proje_tasarim
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Üretilen değeri yalnızca yerel `.env` dosyasındaki `SECRET_KEY` alanına yazın. Mevcut kurulumda `.env` dosyasının üzerine yazmayın. Demo hesapları ve ayrıntılar için [kurulum kılavuzu](docs/KURULUM.md).
+
+Boş bir gösterim veritabanı için aşağıdaki komutları sırayla çalıştırın. Mevcut veritabanında `seed-demo` ve `demo-accounts` adımlarını atlayın.
 
 ```powershell
 .\.venv\Scripts\python.exe -m flask --app app:create_app init-db
@@ -134,7 +144,16 @@ Görüntüler ayrı SQLite gösterim verisiyle çalışan uygulamadan alınmış
 
 ## Geliştirme durumu
 
-Önceki Proje Gelişimi 1 teslimi, V2.0 geliştirme dalındaki f81a939 sürümüne dayanır. Var olan özellikler korunur. Teslim değişiklikleri kalıp sayfası, UML ve doğrulama belgelerine odaklanır. [GitHub yayınlama adımları](docs/GITHUB_YAYINLAMA.md).
+- Proje Değişikliği 1: Adapter ve Command; [commit geçmişi](https://github.com/yvetuya-Air/Tasar-m_Kal-plar-/commits/proje-degisikligi-1/).
+- Proje Değişikliği 2: Facade ve Iterator; [commit geçmişi](https://github.com/yvetuya-Air/Tasar-m_Kal-plar-/commits/proje-degisikligi-2/), [proje-2-final etiketi](https://github.com/yvetuya-Air/Tasar-m_Kal-plar-/tree/proje-2-final). Etiket 28 Aralık teslim anlık görüntüsünü gösterir; dalda daha sonraki belge ve yorum düzeltmeleri bulunabilir.
+
+## Açık kaynak bağımlılıkları ve kaynaklar
+
+[requirements.txt](requirements.txt) kullanılan Python paketlerini ve sürüm aralıklarını listeler: Flask, python-dotenv, requests, pytest, pypdfium2, mutagen, Pillow, qrcode, reportlab ve openpyxl. Jinja2 Flask aracılığıyla kurulur; SQLite Python standart kütüphanesiyle kullanılır. Kamera ile QR okuma için [jsQR ve lisansı](static/vendor/jsQR.LICENSE) depoda yer alır. Dış katalog kaynakları: [Google Books API](https://developers.google.com/books/docs/v1/using), [Open Library API](https://openlibrary.org/developers/api).
+
+## Yapay zekâ kullanım beyanı
+
+Geliştirme sürecinin bu aşamasında ChatGPT, mevcut kodu ve yerel düzeltme dosyasını incelemek, GoF rollerini açıklayan yorumları eklemek, Türkçe belgeleri düzenlemek ve testleri çalıştırmak için kullanıldı. Uygulamanın çalışması ChatGPT’ye bağlı değildir.
 
 ## Proje Değişikliği 2 - Ekran Görüntüleri
 

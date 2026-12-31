@@ -5,6 +5,7 @@ from models.urls import http_url_parts
 from models.base import RowModel
 
 
+# GoF Factory Method — Product — tüm kitap türlerinin ortak sözleşmesi.
 @dataclass(frozen=True)
 class Book(RowModel, ABC):
     id: int | None
@@ -45,6 +46,7 @@ class Book(RowModel, ABC):
         return super().from_row(row)
 
 
+# GoF Factory Method — ConcreteProduct — fiziksel kitap.
 @dataclass(frozen=True)
 class PhysicalBook(Book):
     @property
@@ -56,6 +58,7 @@ class PhysicalBook(Book):
             raise ValueError('Fiziksel kitap için en fazla 80 karakterlik raf konumu gerekir; dosya adresi boş olmalıdır.')
 
 
+# GoF Factory Method — ConcreteProduct — elektronik kitap.
 @dataclass(frozen=True)
 class EBook(Book):
     @property
@@ -68,6 +71,7 @@ class EBook(Book):
             raise ValueError('Elektronik kitap için geçerli bir HTTP/HTTPS dosya adresi gerekir; raf konumu boş olmalıdır.')
 
 
+# GoF Factory Method — ConcreteProduct — sesli kitap.
 @dataclass(frozen=True)
 class AudioBook(Book):
     @property

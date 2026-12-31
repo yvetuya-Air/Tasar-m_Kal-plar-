@@ -101,8 +101,15 @@ erDiagram
         text details
         text created_at
     }
+    book_history {
+        integer book_id PK, FK
+        integer user_id FK
+        text version
+        text undo_json
+        text redo_json
+    }
     book_media {
-        integer book_id PK
+        integer book_id PK, FK
         text mime
         blob content
         integer page_count
@@ -166,13 +173,13 @@ erDiagram
         text created_at
     }
     member_books {
-        integer user_id PK
-        integer book_id PK
+        integer user_id PK, FK
+        integer book_id PK, FK
         text list_type PK
         text created_at
     }
     member_cards {
-        integer member_id PK
+        integer member_id PK, FK
         text token
     }
     members {
@@ -185,12 +192,12 @@ erDiagram
         text created_at
     }
     notification_events {
-        integer notification_id PK
+        integer notification_id PK, FK
         text kind
         text event_key
     }
     notification_preferences {
-        integer member_id PK
+        integer member_id PK, FK
         text kind PK
     }
     notifications {
@@ -202,23 +209,23 @@ erDiagram
         text created_at
     }
     password_resets {
-        integer user_id PK
+        integer user_id PK, FK
         text token_hash
         text expires_at
     }
     reading_bookmarks {
-        integer user_id PK
-        integer book_id PK
+        integer user_id PK, FK
+        integer book_id PK, FK
         integer page PK
     }
     reading_progress {
-        integer user_id PK
-        integer book_id PK
+        integer user_id PK, FK
+        integer book_id PK, FK
         real position
         text updated_at
     }
     reservation_holds {
-        integer reservation_id PK
+        integer reservation_id PK, FK
         text expires_at
     }
     reservations {
@@ -238,25 +245,27 @@ erDiagram
         integer session_version
     }
     users |o--o{ activity_logs : user_id
-    books |o--o{ book_media : book_id
+    books ||--o| book_history : book_id
+    users ||--o{ book_history : user_id
+    books ||--o| book_media : book_id
     categories |o--o{ books : category_id
     loans ||--o{ loan_renewals : loan_id
     books ||--o{ loans : book_id
     members ||--o{ loans : member_id
     users ||--o{ member_books : user_id
     books ||--o{ member_books : book_id
-    members |o--o{ member_cards : member_id
+    members ||--o| member_cards : member_id
     users |o--o| members : user_id
-    notifications |o--o{ notification_events : notification_id
+    notifications ||--o| notification_events : notification_id
     members ||--o{ notification_preferences : member_id
     members ||--o{ notifications : member_id
     reservations |o--o{ notifications : reservation_id
-    users |o--o{ password_resets : user_id
+    users ||--o| password_resets : user_id
     users ||--o{ reading_bookmarks : user_id
     book_media ||--o{ reading_bookmarks : book_id
     users ||--o{ reading_progress : user_id
     book_media ||--o{ reading_progress : book_id
-    reservations |o--o{ reservation_holds : reservation_id
+    reservations ||--o| reservation_holds : reservation_id
     books ||--o{ reservations : book_id
     members ||--o{ reservations : member_id
 ```
@@ -367,9 +376,12 @@ Aşağıdaki envanter `create_app().url_map` üzerinden üretilir; HEAD/OPTIONS 
 | /kitap-kesfet | GET, POST | google_books.discover |
 | /kitap-kesfet/ayrinti | POST | google_books.detail |
 | /kitaplar | GET | books.index |
+| /kitaplar/&lt;int:book_id&gt;/dolasim | GET | books.circulation_summary |
 | /kitaplar/&lt;int:book_id&gt;/duzenle | GET, POST | books.edit |
+| /kitaplar/&lt;int:book_id&gt;/gecmis/&lt;action&gt; | POST | books.history_action |
 | /kitaplar/&lt;int:book_id&gt;/sil | GET, POST | books.delete |
 | /kitaplar/ekle | GET, POST | books.add |
+| /kitaplar/export | GET | books.export_catalog |
 | /kitaplar/google | GET, POST | google_books.search |
 | /kitaplar/google/aktar | POST | google_books.preview |
 | /kitaplarim | GET | member_portal.my_books |

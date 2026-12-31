@@ -1,16 +1,16 @@
 # Kurulum Kılavuzu
 
-## V2 yükseltmesi
+**EBLG443 — Tasarım Kalıpları · Kütüphane Yönetim Sistemi · Proje Değişikliği 2**
+
+## Mevcut kurulumu güncelleme
 
 Sunucuyu durdurun, SQLite dosyasının [yedekleme komutuyla](GUVENLIK.md) yedeğini alın ve `init-db` ile `check-db` çalıştırın. Dijital dosyalar yeni yedeklerde SQLite verisiyle birlikte tutulur. Var olan kurulumda `seed-demo` komutunu çalıştırmanız gerekmez.
 
-20 Kasım 2026 tarihinde temiz kaynak kopyasında Python 3.13.2 ve mevcut sanal ortamla 12 kurulum, giriş ve sayfa adımı başarıyla doğrulandı. Yeni sanal ortam oluşturuldu, ancak paket kaynağı Flask için kullanılabilir dağıtım döndürmedi. Linux/macOS ve GitHub üzerinden klonlama bu teslimde doğrulama kapsamı dışında kaldı. [Kurulum kaydı](audit/setup-stage443.json) · [GitHub komutları](GITHUB_YAYINLAMA.md).
-
-**EBLG443 — Tasarım Kalıpları · Kütüphane Yönetim Sistemi · Proje Gelişimi 1**
+**Önceki kurulum kaydı** — 20 Kasım 2026 tarihinde temiz kaynak kopyasında Python 3.13.2 ve mevcut sanal ortamla 12 kurulum, giriş ve sayfa adımı başarıyla doğrulandı. Yeni sanal ortam oluşturuldu, ancak paket kaynağı Flask için kullanılabilir dağıtım döndürmedi. Linux/macOS ve GitHub üzerinden klonlama bu teslimde doğrulama kapsamı dışında kaldı. [Kurulum kaydı](audit/setup-stage443.json) · [GitHub komutları](GITHUB_YAYINLAMA.md).
 
 ## 1. Sistem gereksinimleri
 
-Python 3.11+, pip, Git ve güncel tarayıcı gerekir. SQLite Python ile gelir. PDF ve ses doğrulaması, QR, PDF raporu ve Excel için requirements.txt içindeki bağımlılıkları kurun. İnternet paket kurulumu ve harici katalog aramaları için gerekir. Kamera erişimi için HTTPS veya yerel adres kullanılır. Node.js/Playwright tarayıcı testinde kullanılır.
+Python 3.11+, pip ve güncel tarayıcı gerekir. Git yalnızca klonlama için gereklidir. SQLite Python ile gelir. PDF ve ses doğrulaması, QR, PDF raporu ve Excel için requirements.txt içindeki bağımlılıkları kurun. İnternet paket kurulumu ve harici katalog aramaları için gerekir. Kamera erişimi için HTTPS veya yerel adres kullanılır. Node.js/Playwright tarayıcı testinde kullanılır.
 
 ## 2. Python ve Git kurulumu
 
@@ -25,15 +25,14 @@ git --version
 
 ## 3. Projenin indirilmesi
 
-Henüz atanmış uzak depo URL'si yoktur; sahte adres verilmez. Yayın sonrasında GitHub **Code → HTTPS** adresini kopyalayıp:
+Proje Değişikliği 2 teslim dalı için gerçek GitHub adresini kullanın:
 
 ```powershell
-$repoUrl = Read-Host 'Gerçek Git depo adresi'
-git clone $repoUrl proje_tasarim
+git clone --branch proje-degisikligi-2 https://github.com/yvetuya-Air/Tasar-m_Kal-plar-.git proje_tasarim
 Set-Location proje_tasarim
 ```
 
-ZIP kullanıyorsanız arşivi açın ve `app.py` ile `requirements.txt` bulunan klasörde terminal açın. Mevcut çalışma kopyasında bu adımı atlayın. Gerçek uzak depo bulunmadığından clone adımı canlı depoya karşı yürütülmemiştir.
+ZIP kullanıyorsanız arşivi açın ve `app.py` ile `requirements.txt` bulunan klasörde terminal açın. Mevcut çalışma kopyasında bu adımı atlayın. Uzak depo ve dal yayımlanmıştır; yeni bir ortamda klonlama ve paket kurulumu bu belge güncellemesinde yeniden çalıştırılmamıştır.
 
 ## 4. Sanal ortam ve bağımlılıkların yüklenmesi
 
@@ -50,7 +49,7 @@ Etkinleştirme zorunlu değildir; açık Python yolu PowerShell yürütme ilkesi
 Mevcut `.env` yoksa:
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
 ```
 
@@ -104,7 +103,7 @@ http://127.0.0.1:5000/giris giriş sayfası, `/` tanıtım, `/panel` gerçek pan
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m pip check
-cp .env.example .env
+[ -e .env ] || cp .env.example .env
 .venv/bin/python -c "import secrets; print(secrets.token_hex(32))"
 # Çıktıyı .env içindeki SECRET_KEY alanına yazın.
 .venv/bin/python -m flask --app app:create_app init-db
